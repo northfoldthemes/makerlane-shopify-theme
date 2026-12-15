@@ -38,11 +38,13 @@ The theme arrives unpublished, so your current shop does not change until you pu
 
 **Different text per product:**
 
-1. In the Shopify admin open **Settings > Custom data > Products** and add a definition.
+1. In the Shopify admin open **Settings > Metafields and metaobjects > Products** and add a definition.
 2. Set the namespace and key to `custom.lead_time` and the type to single line text.
 3. Open a product, scroll to **Metafields** and fill it in.
 
 The metafield wins over the block text. If both are empty, the lead time is hidden.
+
+Using another theme? See [how to add a lead time to any Online Store 2.0 theme](docs/made-to-order-lead-time.md).
 
 ## Optional product fields
 
