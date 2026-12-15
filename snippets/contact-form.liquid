@@ -1,0 +1,125 @@
+{%- doc -%}
+  Store contact form (name, email, optional phone, message) with success and error states.
+  Shared by the main-contact and contact-form sections.
+
+  @param {string} section_id - Id of the calling section, used to build unique element ids
+  @param {boolean} [show_phone] - Show the phone number field
+  @param {string} [button_label] - Custom label for the submit button
+
+  @example
+  {% render 'contact-form', section_id: section.id, show_phone: true %}
+{%- enddoc -%}
+
+{%- liquid
+  assign form_id = 'ContactForm-' | append: section_id
+  assign default_label = 'contact.form.submit' | t
+  assign submit_label = button_label | default: default_label
+-%}
+
+{%- form 'contact', id: form_id, class: 'contact-form__form' -%}
+  {%- if form.posted_successfully? -%}
+    <div class="contact-form__notice contact-form__notice--success" role="status" tabindex="-1" id="{{ form_id }}-success" autofocus data-form-status>
+      {%- render 'icon', name: 'check' -%}
+      <p>{{ 'contact.form.success' | t }}</p>
+    </div>
+  {%- elsif form.errors -%}
+    <div class="contact-form__notice contact-form__notice--error" role="alert" tabindex="-1" id="{{ form_id }}-errors" autofocus data-form-status>
+      <p class="contact-form__notice-title">{{ 'contact.form.error_heading' | t }}</p>
+      <ul class="contact-form__error-list">
+        {%- for field in form.errors -%}
+          <li>
+            {%- if field == 'form' -%}
+              {{ form.errors.messages[field] }}
+            {%- else -%}
+              <a href="#{{ form_id }}-{{ field }}">
+                {{- form.errors.translated_fields[field] | capitalize }}
+                {{ form.errors.messages[field] -}}
+              </a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  <div class="contact-form__row">
+    <div class="field contact-form__field">
+      <label class="field__label" for="{{ form_id }}-name">{{ 'contact.form.name' | t }}</label>
+      <input
+        class="field__input"
+        type="text"
+        id="{{ form_id }}-name"
+        name="contact[name]"
+        autocomplete="name"
+        value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+      >
+    </div>
+
+    <div class="field contact-form__field">
+      <label class="field__label" for="{{ form_id }}-email">
+        {{- 'contact.form.email' | t }}
+        <span aria-hidden="true">*</span>
+      </label>
+      <input
+        class="field__input"
+        type="email"
+        id="{{ form_id }}-email"
+        name="contact[email]"
+        autocomplete="email"
+        autocapitalize="off"
+        spellcheck="false"
+        required
+        aria-required="true"
+        value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+        {%- if form.errors contains 'email' %}
+          aria-invalid="true"
+          aria-describedby="{{ form_id }}-email-error"
+        {%- endif -%}
+      >
+      {%- if form.errors contains 'email' -%}
+        <p class="contact-form__field-error text-sm" id="{{ form_id }}-email-error">
+          {{- form.errors.translated_fields.email | capitalize }}
+          {{ form.errors.messages.email -}}
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if show_phone -%}
+    <div class="field contact-form__field">
+      <label class="field__label" for="{{ form_id }}-phone">{{ 'contact.form.phone' | t }}</label>
+      <input
+        class="field__input"
+        type="tel"
+        id="{{ form_id }}-phone"
+        name="contact[phone]"
+        autocomplete="tel"
+        pattern="[0-9+\-\s\(\)\.]*"
+        value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
+      >
+    </div>
+  {%- endif -%}
+
+  <div class="field contact-form__field">
+    <label class="field__label" for="{{ form_id }}-body">
+      {{- 'contact.form.message' | t }}
+      <span aria-hidden="true">*</span>
+    </label>
+    <textarea
+      class="field__input contact-form__textarea"
+      id="{{ form_id }}-body"
+      name="contact[body]"
+      rows="6"
+      required
+      aria-required="true"
+    >
+      {{- form.body -}}
+    </textarea>
+  </div>
+
+  <p class="contact-form__required-note text-sm text-muted">{{ 'contact.form.required_note' | t }}</p>
+
+  <div class="contact-form__actions">
+    <button type="submit" class="button">{{ submit_label | escape }}</button>
+  </div>
+{%- endform -%}

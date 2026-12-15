@@ -1,0 +1,578 @@
+{{ 'section-featured-product.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign product = section.settings.product
+  assign variant = product.selected_or_first_available_variant
+  assign form_id = 'FeaturedProductForm-' | append: section.id
+  assign quantity_id = 'FeaturedProductQuantity-' | append: section.id
+
+  comment
+    When the chosen option values do not map to a real variant, Shopify falls back to the first
+    available one. Detect the mismatch so the button can read "Unavailable".
+  endcomment
+  assign variant_exists = true
+  for option in product.options_with_values
+    assign option_index = forloop.index0
+    if option.selected_value != variant.options[option_index]
+      assign variant_exists = false
+    endif
+  endfor
+
+  comment
+    Subscription-only products and gift cards need the full product form (purchase options,
+    recipient fields), so this compact form links to the product page for those.
+  endcomment
+  assign needs_full_form = false
+  if product.requires_selling_plan or product.gift_card?
+    assign needs_full_form = true
+  endif
+
+  assign featured_media = variant.featured_media | default: product.featured_media
+  assign media_count = product.media.size
+  assign media_sizes = '(min-width: 750px) 50vw, 100vw'
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--featured-product">
+  <div
+    class="page-width featured-product featured-product--media-{{ section.settings.media_position }}"
+    data-product-root
+    data-section-id="{{ section.id }}"
+  >
+    <media-gallery
+      class="featured-product__media"
+      role="region"
+      aria-label="{{ 'products.product.media_gallery' | t }}"
+    >
+      {%- if product != blank and media_count > 0 -%}
+        <div class="product-gallery featured-product__gallery">
+          <ul class="product-gallery__track scroll-snap featured-product__track" data-gallery-track role="list">
+            {%- if featured_media -%}
+              <li
+                class="product-gallery__item scroll-snap__item featured-product__media-item is-active"
+                data-media-id="{{ featured_media.id }}"
+              >
+                {%- render 'product-media',
+                  media: featured_media,
+                  sizes: media_sizes,
+                  loading: 'lazy',
+                  ratio: section.settings.media_ratio,
+                  product: product
+                -%}
+              </li>
+            {%- endif -%}
+            {%- for media in product.media -%}
+              {%- unless media.id == featured_media.id -%}
+                <li
+                  class="product-gallery__item scroll-snap__item featured-product__media-item"
+                  data-media-id="{{ media.id }}"
+                >
+                  {%- render 'product-media',
+                    media: media,
+                    sizes: media_sizes,
+                    loading: 'lazy',
+                    ratio: section.settings.media_ratio,
+                    product: product
+                  -%}
+                </li>
+              {%- endunless -%}
+            {%- endfor -%}
+          </ul>
+
+          {%- if media_count > 1 -%}
+            <ul class="product-gallery__thumbnails featured-product__thumbnails" data-thumbnails role="list">
+              {%- if featured_media -%}
+                <li>
+                  <button
+                    type="button"
+                    class="product-gallery__thumbnail featured-product__thumbnail is-active"
+                    data-thumbnail-target="{{ featured_media.id }}"
+                    aria-label="{{ 'products.product.show_media' | t: index: 1 }}"
+                    aria-current="true"
+                  >
+                    {{
+                      featured_media.preview_image
+                      | image_url: width: 240
+                      | image_tag: loading: 'lazy', sizes: '64px', widths: '80, 160, 240', alt: featured_media.alt
+                    }}
+                  </button>
+                </li>
+              {%- endif -%}
+              {%- assign thumbnail_index = 1 -%}
+              {%- for media in product.media -%}
+                {%- unless media.id == featured_media.id -%}
+                  {%- assign thumbnail_index = thumbnail_index | plus: 1 -%}
+                  <li>
+                    <button
+                      type="button"
+                      class="product-gallery__thumbnail featured-product__thumbnail"
+                      data-thumbnail-target="{{ media.id }}"
+                      aria-label="{{ 'products.product.show_media' | t: index: thumbnail_index }}"
+                    >
+                      {{
+                        media.preview_image
+                        | image_url: width: 240
+                        | image_tag: loading: 'lazy', sizes: '64px', widths: '80, 160, 240', alt: media.alt
+                      }}
+                      {%- if media.media_type != 'image' -%}
+                        <span class="product-gallery__thumbnail-badge featured-product__thumbnail-badge">
+                          {% render 'icon', name: 'play' %}
+                        </span>
+                      {%- endif -%}
+                    </button>
+                  </li>
+                {%- endunless -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      {%- else -%}
+        {% render 'image', image: nil, ratio: 'square', placeholder: 'product-1' %}
+      {%- endif -%}
+    </media-gallery>
+
+    <div class="featured-product__info">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {% render block %}
+
+          {%- when 'vendor' -%}
+            <p class="featured-product__vendor uppercase-label text-muted" {{ block.shopify_attributes }}>
+              {%- if product != blank -%}
+                <span class="visually-hidden">{{ 'products.product.vendor' | t }}</span>
+                {{ product.vendor }}
+              {%- else -%}
+                {{ 'products.product.placeholder_vendor' | t }}
+              {%- endif -%}
+            </p>
+
+          {%- when 'title' -%}
+            {%- assign heading_tag = block.settings.heading_tag | default: 'h2' -%}
+            <{{ heading_tag }} class="featured-product__title {{ block.settings.heading_size }}" {{ block.shopify_attributes }}>
+              {%- if product != blank -%}
+                <a href="{{ product.url }}" class="featured-product__title-link">{{ product.title }}</a>
+              {%- else -%}
+                {{ 'products.product.placeholder_title' | t }}
+              {%- endif -%}
+            </{{ heading_tag }}>
+
+          {%- when 'price' -%}
+            <div class="featured-product__price" {{ block.shopify_attributes }}>
+              <div data-variant-region="price-{{ block.id }}">
+                {%- if product != blank -%}
+                  {% render 'price', product: product, variant: variant, class: 'price--large' %}
+                {%- else -%}
+                  {% render 'price', product: nil, class: 'price--large' %}
+                {%- endif -%}
+              </div>
+              {%- if product != blank and cart.taxes_included -%}
+                <p class="featured-product__tax text-sm text-muted">{{ 'products.product.taxes_included' | t }}</p>
+              {%- endif -%}
+            </div>
+
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}
+              <div class="featured-product__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+            {%- endif -%}
+
+          {%- when 'description' -%}
+            <div class="featured-product__description rte" {{ block.shopify_attributes }}>
+              {%- if product != blank -%}
+                {%- if block.settings.truncate -%}
+                  <p>{{ product.description | strip_html | truncatewords: 40 }}</p>
+                {%- else -%}
+                  {{ product.description }}
+                {%- endif -%}
+              {%- else -%}
+                <p>{{ 'products.product.placeholder_description' | t }}</p>
+              {%- endif -%}
+            </div>
+
+          {%- when 'variant_picker' -%}
+            {%- if product != blank and needs_full_form == false -%}
+              {%- unless product.has_only_default_variant -%}
+                <div
+                  class="featured-product__block"
+                  data-variant-region="variant-picker-{{ block.id }}"
+                  {{ block.shopify_attributes }}
+                >
+                  <variant-picker
+                    class="variant-picker"
+                    data-section-id="{{ section.id }}"
+                    data-product-url="{{ product.url }}"
+                    data-update-url="false"
+                  >
+                    {%- for option in product.options_with_values -%}
+                      {%- liquid
+                        assign option_id = 'FeaturedOption-' | append: section.id | append: '-' | append: option.position
+                        assign use_swatches = false
+                        if block.settings.show_swatches
+                          for value in option.values
+                            if value.swatch
+                              assign use_swatches = true
+                              break
+                            endif
+                          endfor
+                        endif
+                      -%}
+                      {%- if block.settings.picker_type == 'dropdown' and use_swatches == false -%}
+                        <div class="variant-picker__option field">
+                          <label class="field__label" for="{{ option_id }}">{{ option.name }}</label>
+                          <select class="select" id="{{ option_id }}" name="options[{{ option.name | escape }}]">
+                            {%- for value in option.values -%}
+                              <option
+                                value="{{ value.name | escape }}"
+                                data-option-value-id="{{ value.id }}"
+                                {% if value.selected %}
+                                  selected
+                                {% endif %}
+                              >
+                                {%- if value.available -%}
+                                  {{ value.name }}
+                                {%- else -%}
+                                  {{ 'products.product.option_unavailable' | t: value: value.name }}
+                                {%- endif -%}
+                              </option>
+                            {%- endfor -%}
+                          </select>
+                        </div>
+                      {%- else -%}
+                        <fieldset class="variant-picker__option{% if use_swatches %} variant-picker__option--swatches{% endif %}">
+                          <legend class="field__label">
+                            {{ option.name }}
+                            {%- if use_swatches -%}
+                              : <span class="text-muted">{{ option.selected_value }}</span>
+                            {%- endif -%}
+                          </legend>
+                          <div class="variant-picker__values">
+                            {%- for value in option.values -%}
+                              {%- assign value_id = option_id | append: '-' | append: forloop.index -%}
+                              <input
+                                class="variant-picker__input visually-hidden"
+                                type="radio"
+                                id="{{ value_id }}"
+                                name="{{ option_id }}"
+                                value="{{ value.name | escape }}"
+                                data-option-value-id="{{ value.id }}"
+                                {% if value.selected %}
+                                  checked
+                                {% endif %}
+                                {% unless value.available %}
+                                  data-unavailable
+                                {% endunless %}
+                              >
+                              {%- if use_swatches -%}
+                                <label
+                                  class="variant-picker__swatch"
+                                  for="{{ value_id }}"
+                                  title="{{ value.name | escape }}"
+                                  {% if value.swatch.image %}
+                                    style="--swatch: url({{ value.swatch.image | image_url: width: 96 }})"
+                                  {% elsif value.swatch.color %}
+                                    style="--swatch: {{ value.swatch.color }}"
+                                  {% endif %}
+                                >
+                                  <span class="visually-hidden">
+                                    {%- if value.available -%}
+                                      {{ value.name }}
+                                    {%- else -%}
+                                      {{ 'products.product.option_unavailable' | t: value: value.name }}
+                                    {%- endif -%}
+                                  </span>
+                                </label>
+                              {%- else -%}
+                                <label class="variant-picker__pill" for="{{ value_id }}">
+                                  {{ value.name }}
+                                  {%- unless value.available -%}
+                                    <span class="visually-hidden">
+                                      {{- 'products.product.variant_sold_out_or_unavailable' | t -}}
+                                    </span>
+                                  {%- endunless -%}
+                                </label>
+                              {%- endif -%}
+                            {%- endfor -%}
+                          </div>
+                        </fieldset>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </variant-picker>
+                </div>
+              {%- endunless -%}
+            {%- endif -%}
+
+          {%- when 'quantity' -%}
+            {%- if needs_full_form == false -%}
+              <div class="featured-product__block featured-product__quantity" {{ block.shopify_attributes }}>
+                <label class="field__label" for="{{ quantity_id }}">{{ 'products.product.quantity' | t }}</label>
+                {%- render 'quantity-input', id: quantity_id, form: form_id -%}
+              </div>
+            {%- endif -%}
+
+          {%- when 'buy_buttons' -%}
+            <div
+              class="featured-product__block featured-product__buy-buttons"
+              data-variant-region="buy-buttons-{{ block.id }}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if product == blank -%}
+                <button type="button" class="button button--full" disabled>
+                  {{- 'products.product.add_to_cart' | t -}}
+                </button>
+              {%- elsif needs_full_form -%}
+                <a href="{{ product.url }}" class="button button--full">
+                  {{- 'products.product.choose_options' | t -}}
+                </a>
+              {%- else -%}
+                <product-form>
+                  {%- form 'product', product, id: form_id, class: 'product-form', novalidate: 'novalidate' -%}
+                    <input type="hidden" name="id" value="{{ variant.id }}">
+
+                    <noscript>
+                      {%- unless product.has_only_default_variant -%}
+                        <div class="field">
+                          <label class="field__label" for="FeaturedVariants-{{ section.id }}">
+                            {{- 'products.product.choose_options' | t -}}
+                          </label>
+                          <select class="select" id="FeaturedVariants-{{ section.id }}" name="id">
+                            {%- for product_variant in product.variants -%}
+                              <option
+                                value="{{ product_variant.id }}"
+                                {% if product_variant.id == variant.id %}
+                                  selected
+                                {% endif %}
+                                {% unless product_variant.available %}
+                                  disabled
+                                {% endunless %}
+                              >
+                                {{ product_variant.title }} - {{ product_variant.price | money | strip_html }}
+                              </option>
+                            {%- endfor -%}
+                          </select>
+                        </div>
+                      {%- endunless -%}
+                    </noscript>
+
+                    <div class="product-form__buttons stack">
+                      <button
+                        type="submit"
+                        name="add"
+                        class="button button--full{% if block.settings.show_dynamic_checkout and variant.available and variant_exists %} button--secondary{% endif %}"
+                        {% if variant.available == false or variant_exists == false %}
+                          disabled
+                        {% endif %}
+                      >
+                        {%- if variant_exists == false -%}
+                          {{ 'products.product.unavailable' | t }}
+                        {%- elsif variant.available == false -%}
+                          {{ 'products.product.sold_out' | t }}
+                        {%- else -%}
+                          {{ 'products.product.add_to_cart' | t }}
+                        {%- endif -%}
+                      </button>
+                      {%- if block.settings.show_dynamic_checkout and variant.available and variant_exists -%}
+                        {{ form | payment_button }}
+                      {%- endif -%}
+                    </div>
+                    <p class="featured-product__error" data-form-error role="alert" hidden></p>
+                  {%- endform -%}
+                </product-form>
+              {%- endif -%}
+            </div>
+
+          {%- when 'view_details' -%}
+            {%- if product != blank -%}
+              <a href="{{ product.url }}" class="featured-product__details button button--link" {{ block.shopify_attributes }}>
+                {{- 'products.product.view_details' | t -}}
+                <span class="visually-hidden">: {{ product.title }}</span>
+                {% render 'icon', name: 'arrow-right' %}
+              </a>
+            {%- endif -%}
+
+          {%- when 'custom_liquid' -%}
+            {%- if block.settings.custom_liquid != blank -%}
+              <div class="featured-product__custom-liquid" {{ block.shopify_attributes }}>
+                {{ block.settings.custom_liquid }}
+              </div>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+
+      {%- if product != blank -%}
+        <script type="application/json" data-selected-variant>
+          {%- if variant_exists -%}
+            {{ variant | json }}
+          {%- else -%}
+            null
+          {%- endif -%}
+        </script>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured product",
+  "tag": "section",
+  "class": "shopify-section--featured-product",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "header", "content": "Media" },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "Desktop media position",
+      "info": "Media always comes first on mobile.",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Media ratio",
+      "options": [
+        { "value": "natural", "label": "Adapt to media" },
+        { "value": "square", "label": "Square" },
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "landscape", "label": "Landscape" }
+      ],
+      "default": "square"
+    },
+    { "type": "header", "content": "Section layout" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "vendor", "name": "Vendor", "limit": 1 },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Heading level",
+          "info": "Use H1 only when this is the first heading on the page.",
+          "options": [
+            { "value": "h1", "label": "H1" },
+            { "value": "h2", "label": "H2" }
+          ],
+          "default": "h2"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Heading size",
+          "options": [
+            { "value": "h3", "label": "Small" },
+            { "value": "h2", "label": "Medium" },
+            { "value": "h1", "label": "Large" }
+          ],
+          "default": "h2"
+        }
+      ]
+    },
+    { "type": "price", "name": "Price", "limit": 1 },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 3,
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "Body text", "default": "<p>Highlight what makes this product special.</p>" }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1,
+      "settings": [{ "type": "checkbox", "id": "truncate", "label": "Shorten the description", "default": true }]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "picker_type",
+          "label": "Style",
+          "options": [
+            { "value": "pills", "label": "Pills" },
+            { "value": "dropdown", "label": "Dropdown" }
+          ],
+          "default": "pills"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_swatches",
+          "label": "Show swatches",
+          "info": "Uses the color or image swatches set on product option values.",
+          "default": true
+        }
+      ]
+    },
+    { "type": "quantity", "name": "Quantity selector", "limit": 1 },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "Show dynamic checkout buttons",
+          "info": "Customers see their preferred payment method, such as Shop Pay or PayPal.",
+          "default": true
+        }
+      ]
+    },
+    { "type": "view_details", "name": "View details link", "limit": 1 },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Liquid code",
+          "info": "Add app snippets or other code to create advanced customizations."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured product",
+      "blocks": [
+        { "type": "vendor" },
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "variant_picker" },
+        { "type": "quantity" },
+        { "type": "buy_buttons" },
+        { "type": "view_details" }
+      ]
+    }
+  ]
+}
+{% endschema %}

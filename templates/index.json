@@ -1,0 +1,413 @@
+{
+  "sections": {
+    "hero": {
+      "type": "maker-hero",
+      "blocks": {
+        "c1": {
+          "type": "category",
+          "settings": {
+            "collection": "ceramics",
+            "label": "Ceramics"
+          }
+        },
+        "c2": {
+          "type": "category",
+          "settings": {
+            "collection": "textiles",
+            "label": "Textiles"
+          }
+        },
+        "c3": {
+          "type": "category",
+          "settings": {
+            "collection": "prints-paper",
+            "label": "Prints"
+          }
+        },
+        "c4": {
+          "type": "category",
+          "settings": {
+            "collection": "wood-home",
+            "label": "Wood"
+          }
+        },
+        "c5": {
+          "type": "category",
+          "settings": {
+            "collection": "jewellery",
+            "label": "Jewellery"
+          }
+        },
+        "c6": {
+          "type": "category",
+          "settings": {
+            "collection": "gifts",
+            "label": "Gifts"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "settings": {
+        "eyebrow": "Small batches, real hands",
+        "heading": "Things made slowly by people you can meet",
+        "text": "<p>Ceramics, textiles and prints from the studios where they are made. Every piece comes with its maker's name on it.</p>",
+        "button_label": "Shop the new pieces",
+        "button_link": "/collections/new-in",
+        "button_2_label": "Meet the makers",
+        "button_2_link": "/pages/makers",
+        "caption": "fresh from the kiln",
+        "color_scheme": "scheme-1",
+        "padding_top": 40,
+        "padding_bottom": 48
+      }
+    },
+    "popular": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Popular this month",
+        "heading_tag": "h2",
+        "subheading": "What the studios are packing up most often.",
+        "collection": "new-in",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "mobile_carousel": false,
+        "image_ratio": "landscape",
+        "show_rating": true,
+        "view_all_label": "See everything new",
+        "view_all_position": "header",
+        "color_scheme": "scheme-1",
+        "padding_top": 56,
+        "padding_bottom": 56
+      }
+    },
+    "makers": {
+      "type": "maker-rail",
+      "blocks": {
+        "m1": {
+          "type": "maker",
+          "settings": {
+            "name": "Marren Clay",
+            "craft": "Stoneware potter",
+            "location": "Whitby",
+            "years": "Making since 2011",
+            "note": "Throws every piece on a kick wheel and fires in small batches.",
+            "link": "/collections/ceramics"
+          }
+        },
+        "m2": {
+          "type": "maker",
+          "settings": {
+            "name": "Tove and Thread",
+            "craft": "Linen and block print",
+            "location": "Aarhus",
+            "years": "Making since 2016",
+            "note": "Stitches and prints homewares in a converted chapel.",
+            "link": "/collections/textiles"
+          }
+        },
+        "m3": {
+          "type": "maker",
+          "settings": {
+            "name": "Oakhand Workshop",
+            "craft": "Turner and joiner",
+            "location": "Hereford",
+            "years": "Making since 2009",
+            "note": "Spoons, boards and stools from local ash, oak and cherry.",
+            "link": "/collections/wood-home"
+          }
+        },
+        "m4": {
+          "type": "maker",
+          "settings": {
+            "name": "Sorrel Dyeworks",
+            "craft": "Natural dyer",
+            "location": "Bristol",
+            "years": "Making since 2018",
+            "note": "Indigo, madder and weld in rain-fed vats.",
+            "link": "/collections/textiles"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4"
+      ],
+      "settings": {
+        "heading": "Meet the makers",
+        "subheading": "The hands behind every piece in the shop.",
+        "link_label": "All makers",
+        "link_url": "/pages/makers",
+        "color_scheme": "scheme-2",
+        "padding_top": 64,
+        "padding_bottom": 72
+      }
+    },
+    "occasions": {
+      "type": "occasion-tiles",
+      "blocks": {
+        "o1": {
+          "type": "tile",
+          "settings": {
+            "label": "Housewarming",
+            "sub": "for new doors",
+            "link": "/collections/gifts",
+            "tone": "clay"
+          }
+        },
+        "o2": {
+          "type": "tile",
+          "settings": {
+            "label": "Weddings",
+            "sub": "made to keep",
+            "link": "/collections/gifts",
+            "tone": "sage"
+          }
+        },
+        "o3": {
+          "type": "tile",
+          "settings": {
+            "label": "New baby",
+            "sub": "soft first things",
+            "link": "/collections/textiles",
+            "tone": "marigold"
+          }
+        },
+        "o4": {
+          "type": "tile",
+          "settings": {
+            "label": "Thank you",
+            "sub": "small and sincere",
+            "link": "/collections/prints-paper",
+            "tone": "indigo"
+          }
+        },
+        "o5": {
+          "type": "tile",
+          "settings": {
+            "label": "Birthdays",
+            "sub": "name stamped",
+            "link": "/collections/gifts",
+            "tone": "clay"
+          }
+        }
+      },
+      "block_order": [
+        "o1",
+        "o2",
+        "o3",
+        "o4",
+        "o5"
+      ],
+      "settings": {
+        "heading": "Shop by occasion",
+        "subheading": "Gifts and little celebrations, sorted.",
+        "color_scheme": "scheme-1",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "made": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Made for you, to order",
+        "heading_tag": "h2",
+        "subheading": "Started when you buy. Lead times are on every page.",
+        "collection": "made-to-order",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "mobile_carousel": false,
+        "image_ratio": "landscape",
+        "show_rating": false,
+        "view_all_label": "See all made to order",
+        "view_all_position": "header",
+        "color_scheme": "scheme-1",
+        "padding_top": 16,
+        "padding_bottom": 64
+      }
+    },
+    "process": {
+      "type": "process-strip",
+      "blocks": {
+        "s1": {
+          "type": "step",
+          "settings": {
+            "title": "Design",
+            "text": "Each shape starts as a sketch and a test piece."
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "title": "Make",
+            "text": "Formed by hand in the studio, one at a time."
+          }
+        },
+        "s3": {
+          "type": "step",
+          "settings": {
+            "title": "Finish",
+            "text": "Glazed, dyed or stitched, then checked by the maker."
+          }
+        },
+        "s4": {
+          "type": "step",
+          "settings": {
+            "title": "Pack and post",
+            "text": "Wrapped in paper and sent with the maker's note."
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "settings": {
+        "heading": "How a piece gets made",
+        "subheading": "From first sketch to your doorstep.",
+        "lead_note": "Made-to-order pieces are started after you buy. The lead time is shown on each product page.",
+        "link_label": "Ask about a custom order",
+        "link_url": "/pages/contact",
+        "color_scheme": "scheme-2",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "materials": {
+      "type": "materials-band",
+      "blocks": {
+        "a": {
+          "type": "material",
+          "settings": {
+            "name": "Stoneware",
+            "note": "High-fired, food-safe glaze.",
+            "color": "#b9a58c"
+          }
+        },
+        "b": {
+          "type": "material",
+          "settings": {
+            "name": "Linen",
+            "note": "Washed and softened before sewing.",
+            "color": "#d9cdb5"
+          }
+        },
+        "c": {
+          "type": "material",
+          "settings": {
+            "name": "Indigo dye",
+            "note": "Plant-based, fades gently.",
+            "color": "#2c3a6b"
+          }
+        },
+        "d": {
+          "type": "material",
+          "settings": {
+            "name": "Cotton rag paper",
+            "note": "Acid-free, pressed by hand.",
+            "color": "#efe9dc"
+          }
+        },
+        "e": {
+          "type": "material",
+          "settings": {
+            "name": "Oak and ash",
+            "note": "Oiled, never varnished.",
+            "color": "#a07a4f"
+          }
+        },
+        "f": {
+          "type": "material",
+          "settings": {
+            "name": "Recycled silver",
+            "note": "Hammered and polished by hand.",
+            "color": "#b8bec6"
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "settings": {
+        "heading": "What we work with",
+        "subheading": "Honest materials, chosen for how they age.",
+        "color_scheme": "scheme-1",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "letter": {
+      "type": "maker-note",
+      "settings": {
+        "image_position": "left",
+        "kicker": "a note from the studio",
+        "heading": "Why every piece carries a name",
+        "text": "<p>We started this shop so the people who make things could sell them directly, without losing the story on the way. Every piece is made by the person named on its page, in small runs or just for you.</p><p>If you want something that is not listed, write to us and we will pass your idea to the right pair of hands.</p>",
+        "signature": "with thanks, the studio",
+        "button_label": "Ask about a custom piece",
+        "button_link": "/pages/contact",
+        "color_scheme": "scheme-3",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "journal": {
+      "type": "blog-posts",
+      "settings": {
+        "heading": "From the studio journal",
+        "blog": "journal",
+        "post_count": 3,
+        "columns": 3,
+        "image_ratio": "landscape",
+        "show_date": true,
+        "show_excerpt": true,
+        "show_view_all": true,
+        "color_scheme": "scheme-1",
+        "padding_top": 64,
+        "padding_bottom": 56
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "heading": "New work, first",
+        "text": "<p>A short letter when a studio opens a new batch. No spam.</p>",
+        "button_label": "Subscribe",
+        "alignment": "center",
+        "boxed": false,
+        "color_scheme": "scheme-2",
+        "padding_top": 56,
+        "padding_bottom": 56
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "popular",
+    "makers",
+    "occasions",
+    "made",
+    "process",
+    "materials",
+    "letter",
+    "journal",
+    "newsletter"
+  ]
+}

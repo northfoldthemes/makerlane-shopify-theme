@@ -1,0 +1,59 @@
+{%- comment -%}
+  Quantity stepper. Works as a plain number input without JS.
+
+  Params:
+    id     input id (required for the label association)
+    name   input name (default 'quantity')
+    value  starting value (default 1)
+    min    minimum (default 1)
+    max    maximum (optional)
+    step   step (default 1)
+    form   id of the form the input belongs to (optional)
+    label  accessible label (default: translated "Quantity")
+    line   cart line key; adds data-line for cart line updates (optional)
+
+  Usage:
+    {% render 'quantity-input', id: 'Quantity-1', form: product_form_id %}
+{%- endcomment -%}
+{%- liquid
+  assign input_name = name | default: 'quantity'
+  assign input_min = min | default: 1
+  assign input_step = step | default: 1
+  assign input_value = value | default: input_min
+  if value == 0
+    assign input_value = 0
+  endif
+  assign input_label = label | default: nil
+  if input_label == blank
+    assign input_label = 'products.product.quantity' | t
+  endif
+-%}
+<quantity-input class="quantity">
+  <button class="quantity__button" type="button" name="minus" aria-label="{{ 'products.product.decrease_quantity' | t }}">
+    {% render 'icon', name: 'minus' %}
+  </button>
+  <input
+    class="quantity__input"
+    type="number"
+    inputmode="numeric"
+    id="{{ id }}"
+    name="{{ input_name }}"
+    value="{{ input_value }}"
+    min="{{ input_min }}"
+    {% if max != blank %}
+      max="{{ max }}"
+    {% endif %}
+    step="{{ input_step }}"
+    {% if form != blank %}
+      form="{{ form }}"
+    {% endif %}
+    {% if line != blank %}
+      data-line="{{ line }}"
+    {% endif %}
+    aria-label="{{ input_label | escape }}"
+    autocomplete="off"
+  >
+  <button class="quantity__button" type="button" name="plus" aria-label="{{ 'products.product.increase_quantity' | t }}">
+    {% render 'icon', name: 'plus' %}
+  </button>
+</quantity-input>

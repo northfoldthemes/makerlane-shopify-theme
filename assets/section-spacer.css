@@ -1,0 +1,5 @@
+/* Spacer: height comes from the section settings */
+.spacer {
+  display: block;
+  width: 100%;
+}

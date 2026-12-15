@@ -1,0 +1,52 @@
+{%- comment -%}
+  Collection card. Renders an onboarding placeholder when collection is blank.
+
+  Params:
+    collection   collection object
+    image_ratio  'square' (default) | 'portrait' | 'landscape' | 'wide' | 'natural'
+    sizes        sizes attribute for the image
+    show_count   show product count (default false)
+    placeholder  placeholder_svg_tag name (default 'collection-1')
+
+  Usage:
+    {% render 'collection-card', collection: collection, image_ratio: 'square' %}
+{%- endcomment -%}
+{%- liquid
+  assign card_ratio = image_ratio | default: 'square'
+  assign card_sizes = sizes | default: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+  assign card_placeholder = placeholder | default: 'collection-1'
+-%}
+<div class="collection-card{% if collection == blank %} collection-card--placeholder{% endif %}">
+  {%- if collection != blank -%}
+    {%- assign card_image = collection.featured_image | default: collection.products.first.featured_media -%}
+    <a href="{{ collection.url }}" class="collection-card__media" tabindex="-1" aria-hidden="true">
+      {%- render 'image',
+        image: card_image,
+        ratio: card_ratio,
+        sizes: card_sizes,
+        alt: '',
+        placeholder: card_placeholder
+      -%}
+    </a>
+    <div class="collection-card__info">
+      <h3 class="collection-card__title h4">
+        <a href="{{ collection.url }}" class="collection-card__link">
+          {{- collection.title -}}
+          {% render 'icon', name: 'arrow-right' %}
+        </a>
+      </h3>
+      {%- if show_count -%}
+        <p class="text-sm text-muted">
+          {{ 'collections.general.products_count' | t: count: collection.all_products_count }}
+        </p>
+      {%- endif -%}
+    </div>
+  {%- else -%}
+    <div class="collection-card__media">
+      {% render 'image', image: nil, ratio: card_ratio, placeholder: card_placeholder %}
+    </div>
+    <div class="collection-card__info">
+      <h3 class="collection-card__title h4">{{ 'collections.general.placeholder_title' | t }}</h3>
+    </div>
+  {%- endif -%}
+</div>

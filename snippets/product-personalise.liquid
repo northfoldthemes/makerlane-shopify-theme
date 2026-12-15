@@ -1,0 +1,50 @@
+{%- comment -%}
+  Personalisation: a plain text field saved as a line item property.
+  Params: block, form_id, section_id, product.
+  Shown when custom.personalisable is true, the product has the tag personalised, or the block is set to show on every product.
+{%- endcomment -%}
+{%- assign field_id = 'Personalise-' | append: section_id -%}
+{%- assign max_chars = block.settings.max_length | default: 30 -%}
+{%- liquid
+  assign show_field = block.settings.always_show
+  if product.metafields.custom.personalisable.value == true or product.tags contains 'personalised'
+    assign show_field = true
+  endif
+  if product.metafields.custom.personalisable.value == false
+    assign show_field = false
+  endif
+-%}
+{%- if show_field -%}
+  <personalise-field class="personalise product__block" {{ block.shopify_attributes }}>
+    <div class="field">
+      <label class="field__label" for="{{ field_id }}">
+        {{ block.settings.label | default: 'Personalisation' }}
+        {%- unless block.settings.required %}
+          <span class="text-muted"> ({{ 'products.maker.optional' | t }})</span>
+        {%- endunless -%}
+      </label>
+      <input
+        class="field__input"
+        type="text"
+        id="{{ field_id }}"
+        name="properties[{{ block.settings.label | default: 'Personalisation' | escape }}]"
+        form="{{ form_id }}"
+        maxlength="{{ max_chars }}"
+        autocomplete="off"
+        data-personalise-input
+        aria-describedby="{{ field_id }}-hint"
+        {% if block.settings.required %}
+          required
+        {% endif %}
+      >
+      <p class="personalise__hint text-sm text-muted" id="{{ field_id }}-hint">
+        <span>{{ block.settings.help | default: 'Letters and numbers only. We print it exactly as typed.' }}</span>
+        <span class="personalise__count" aria-live="polite"><span data-personalise-count>0</span>/{{ max_chars }}</span>
+      </p>
+      <p class="personalise__preview" data-personalise-preview hidden>
+        <span class="text-sm text-muted">{{ 'products.maker.preview' | t }}</span>
+        <span class="personalise__chip" data-personalise-chip></span>
+      </p>
+    </div>
+  </personalise-field>
+{%- endif -%}

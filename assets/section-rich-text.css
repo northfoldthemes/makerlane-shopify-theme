@@ -1,0 +1,57 @@
+/* Rich text */
+.rich-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: var(--rich-text-width, 46rem);
+  min-width: 0;
+}
+
+.rich-text--narrow {
+  --rich-text-width: 34rem;
+}
+
+.rich-text--medium {
+  --rich-text-width: 46rem;
+}
+
+.rich-text--wide {
+  --rich-text-width: 62rem;
+}
+
+.rich-text--center {
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
+}
+
+.rich-text--right {
+  margin-inline-start: auto;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.rich-text__caption,
+.rich-text__heading {
+  margin: 0;
+}
+
+.rich-text__heading {
+  overflow-wrap: anywhere;
+}
+
+.rich-text__text {
+  max-width: 100%;
+}
+
+.rich-text__buttons {
+  margin-top: 0.5rem;
+}
+
+.rich-text--center .rich-text__buttons {
+  justify-content: center;
+}
+
+.rich-text--right .rich-text__buttons {
+  justify-content: flex-end;
+}

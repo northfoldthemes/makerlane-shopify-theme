@@ -1,0 +1,200 @@
+{{ 'section-blog-posts.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign selected_blog = section.settings.blog
+  assign post_count = section.settings.post_count
+  assign columns = section.settings.columns
+  case columns
+    when 2
+      assign card_sizes = '(min-width: 750px) 50vw, 100vw'
+    when 4
+      assign card_sizes = '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 100vw'
+    else
+      assign card_sizes = '(min-width: 750px) 33vw, 100vw'
+  endcase
+  assign has_articles = false
+  if selected_blog != blank and selected_blog.articles_count > 0
+    assign has_articles = true
+  endif
+
+  assign link_url = ''
+  assign link_label = ''
+  if section.settings.show_view_all and has_articles
+    assign link_url = selected_blog.url
+    assign link_label = 'sections.blog_posts.view_all' | t
+  endif
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--blog-posts">
+  <div class="page-width">
+    {%- if section.settings.heading != blank or link_url != blank -%}
+      {%- render 'section-header',
+        heading: section.settings.heading,
+        subheading: section.settings.subheading,
+        link_url: link_url,
+        link_label: link_label,
+        heading_tag: section.settings.heading_tag,
+        heading_class: 'h2',
+        align: 'left'
+      -%}
+    {%- endif -%}
+
+    <ul class="blog-posts__grid grid grid--{{ columns }} grid--mobile-1" role="list">
+      {%- if has_articles -%}
+        {%- for article in selected_blog.articles limit: post_count -%}
+          <li class="blog-posts__item">
+            {%- render 'article-card',
+              article: article,
+              image_ratio: section.settings.image_ratio,
+              show_date: section.settings.show_date,
+              show_excerpt: section.settings.show_excerpt,
+              sizes: card_sizes
+            -%}
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..post_count) -%}
+          <li class="blog-posts__item">
+            {%- render 'article-card',
+              article: nil,
+              image_ratio: section.settings.image_ratio,
+              show_date: false,
+              show_excerpt: section.settings.show_excerpt
+            -%}
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "tag": "section",
+  "class": "shopify-section--blog-posts",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "From the journal"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog"
+    },
+    {
+      "type": "range",
+      "id": "post_count",
+      "label": "Number of posts",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "landscape", "label": "Landscape (4:3)" },
+        { "value": "wide", "label": "Wide (16:9)" },
+        { "value": "square", "label": "Square (1:1)" },
+        { "value": "portrait", "label": "Portrait (4:5)" }
+      ],
+      "default": "landscape"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show link to the blog",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts"
+    }
+  ]
+}
+{% endschema %}

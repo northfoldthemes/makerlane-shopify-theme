@@ -1,0 +1,225 @@
+{{ 'component-facets.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section--main-search {
+    padding-top: {{ section.settings.padding_top | times: 0.6 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section--main-search {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign filter_layout = section.settings.filter_layout
+  assign show_filters = false
+  if section.settings.enable_filtering and search.filters.size > 0
+    assign show_filters = true
+  endif
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--main-search">
+  <div class="page-width">
+    <header class="search-header stack text-center">
+      <h1 class="h1">
+        {%- if search.performed -%}
+          {{ 'search.results_heading' | t: terms: search.terms }}
+        {%- else -%}
+          {{ 'search.heading' | t }}
+        {%- endif -%}
+      </h1>
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-form search-form--page">
+        <label class="visually-hidden" for="SearchPageInput">{{ 'search.label' | t }}</label>
+        {% render 'icon', name: 'search', class: 'search-form__icon' %}
+        <input
+          class="search-form__input"
+          id="SearchPageInput"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.placeholder' | t }}"
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit" class="button button--small">{{ 'search.submit' | t }}</button>
+      </form>
+    </header>
+
+    {%- if search.performed -%}
+      {%- paginate search.results by section.settings.results_per_page -%}
+        {%- assign count_label = 'search.results_count' | t: count: search.results_count -%}
+        <facets-form
+          class="collection collection--filters-{{ filter_layout }}{% unless show_filters %} collection--no-filters{% endunless %}"
+          data-section-id="{{ section.id }}"
+        >
+          <div class="collection__toolbar" data-facets-region="toolbar">
+            {%- render 'facets',
+              part: 'toolbar',
+              results: search,
+              results_url: routes.search_url,
+              section_id: section.id,
+              layout: filter_layout,
+              enable_filter: section.settings.enable_filtering,
+              enable_sort: section.settings.enable_sorting,
+              count_label: count_label,
+              terms: search.terms
+            -%}
+          </div>
+
+          <div class="collection__layout">
+            <div class="collection__filters" data-facets-region="filters">
+              {%- render 'facets',
+                part: 'filters',
+                results: search,
+                results_url: routes.search_url,
+                section_id: section.id,
+                layout: filter_layout,
+                enable_filter: section.settings.enable_filtering,
+                enable_sort: section.settings.enable_sorting,
+                results_count: search.results_count,
+                terms: search.terms
+              -%}
+            </div>
+
+            <div class="collection__results" data-facets-region="results">
+              {%- if search.results_count == 0 -%}
+                <div class="empty-state">
+                  <p class="h4">{{ 'search.no_results' | t: terms: search.terms }}</p>
+                  <a href="{{ routes.all_products_collection_url }}" class="button">{{ 'general.continue_shopping' | t }}</a>
+                </div>
+              {%- else -%}
+                <ul
+                  class="grid grid--{{ section.settings.columns_desktop }} grid--mobile-{{ section.settings.columns_mobile }} collection__grid"
+                  data-product-grid
+                  role="list"
+                >
+                  {%- for item in search.results -%}
+                    <li class="collection__item">
+                      {%- case item.object_type -%}
+                        {%- when 'product' -%}
+                          {% render 'product-card', product: item, section_id: section.id %}
+                        {%- when 'article' -%}
+                          <div class="search-result">
+                            <p class="uppercase-label text-muted">{{ 'search.article' | t }}</p>
+                            {% render 'article-card', article: item, show_excerpt: true, show_date: true %}
+                          </div>
+                        {%- when 'page' -%}
+                          <div class="search-result search-result--page card">
+                            <p class="uppercase-label text-muted">{{ 'search.page' | t }}</p>
+                            <h3 class="h4">
+                              <a href="{{ item.url }}" class="search-result__link">{{ item.title }}</a>
+                            </h3>
+                            <p class="text-muted">{{ item.content | strip_html | truncatewords: 24 }}</p>
+                          </div>
+                      {%- endcase -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+                {% render 'pagination', paginate: paginate %}
+              {%- endif -%}
+            </div>
+          </div>
+        </facets-form>
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "results_per_page",
+      "label": "Results per page",
+      "min": 8,
+      "max": 36,
+      "step": 4,
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "options": [
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" },
+        { "value": "5", "label": "5" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "header",
+      "content": "Filtering and sorting"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Enable filtering",
+      "info": "Manage filters with the Shopify Search and Discovery app.",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "filter_layout",
+      "label": "Filter layout on desktop",
+      "options": [
+        { "value": "sidebar", "label": "Sidebar" },
+        { "value": "top", "label": "Top bar" },
+        { "value": "drawer", "label": "Drawer" }
+      ],
+      "default": "drawer"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sorting",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

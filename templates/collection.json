@@ -1,0 +1,26 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "settings": {
+        "show_description": true,
+        "show_image": false,
+        "products_per_page": 16,
+        "columns_desktop": "3",
+        "columns_mobile": "2",
+        "show_rating": false,
+        "pagination": "numbered",
+        "enable_filtering": true,
+        "filter_layout": "sidebar",
+        "enable_sorting": true,
+        "color_scheme": "scheme-1",
+        "padding_top": 40,
+        "padding_bottom": 64,
+        "note_link": "shopify://collections/all"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

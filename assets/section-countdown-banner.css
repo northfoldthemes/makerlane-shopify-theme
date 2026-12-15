@@ -1,0 +1,113 @@
+/* Countdown banner (timer values are filled by <countdown-timer> in theme.js) */
+.countdown-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+
+/* "Hide the section" behavior once the timer reaches zero in the browser */
+.section--countdown-banner:has(.countdown-banner--hide-when-ended .countdown-banner__timer.is-expired) {
+  display: none;
+}
+
+.shopify-design-mode .section--countdown-banner:has(.countdown-banner--hide-when-ended .countdown-banner__timer.is-expired) {
+  display: block;
+}
+
+.countdown-banner__content {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  max-width: 44rem;
+}
+
+.countdown-banner__subheading,
+.countdown-banner__heading,
+.countdown-banner__ended,
+.countdown-banner__hint {
+  margin: 0;
+}
+
+.countdown-banner__heading {
+  overflow-wrap: anywhere;
+}
+
+.countdown-banner__timer {
+  display: block;
+  min-width: 0;
+}
+
+.countdown-banner__timer.is-invalid {
+  display: none;
+}
+
+.countdown-banner__units {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.countdown-banner__units[hidden],
+.countdown-banner__ended[hidden] {
+  display: none;
+}
+
+.countdown-banner__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 4rem;
+  padding: 0.75rem 0.5rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.countdown-banner__value {
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  font-size: clamp(1.5rem, 6vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.countdown-banner__label {
+  color: var(--color-muted);
+}
+
+.countdown-banner__hint {
+  padding: 0.75rem 1rem;
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-input);
+}
+
+@media (min-width: 750px) {
+  .countdown-banner__units {
+    gap: 0.75rem;
+  }
+
+  .countdown-banner__unit {
+    min-width: 5.5rem;
+    padding: 1rem 0.75rem;
+  }
+}
+
+@media (min-width: 990px) {
+  .countdown-banner--inline {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 2.5rem;
+    text-align: start;
+  }
+
+  .countdown-banner--inline .countdown-banner__content {
+    flex: 1 1 0;
+  }
+
+  .countdown-banner--inline .countdown-banner__actions {
+    flex: none;
+  }
+}

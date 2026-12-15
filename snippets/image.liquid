@@ -1,0 +1,70 @@
+{%- comment -%}
+  Responsive image inside an aspect-ratio box.
+
+  Params:
+    image        image / media / product / collection / article object (anything image_url accepts)
+    sizes        sizes attribute, default '100vw'
+    ratio        'portrait' | 'square' | 'landscape' | 'wide' | 'natural' (default 'natural')
+    class        extra classes for the wrapper
+    loading      'lazy' (default) | 'eager'
+    alt          alt text, defaults to image.alt
+    placeholder  placeholder_svg_tag name when image is blank (default 'image')
+
+  Usage:
+    {% render 'image', image: product.featured_media, sizes: '(min-width: 990px) 25vw, 50vw', ratio: 'portrait' %}
+{%- endcomment -%}
+{%- liquid
+  assign image_ratio = ratio | default: 'natural'
+  assign image_loading = loading | default: 'lazy'
+  assign image_sizes = sizes | default: '100vw'
+  assign image_alt = alt | default: image.alt
+  assign wrapper_class = 'media'
+
+  if image_ratio != 'natural'
+    assign wrapper_class = wrapper_class | append: ' media--' | append: image_ratio
+  elsif image == blank
+    assign wrapper_class = wrapper_class | append: ' media--square'
+  endif
+
+  if class != blank
+    assign wrapper_class = wrapper_class | append: ' ' | append: class
+  endif
+
+  assign natural_ratio = image.aspect_ratio | default: image.preview_image.aspect_ratio
+-%}
+<div
+  class="{{ wrapper_class }}"
+  {% if image != blank %}
+    style="
+      {%- if image_ratio == 'natural' and natural_ratio %}--ratio: {{ natural_ratio }};{% endif -%}
+      {%- if image.presentation.focal_point %} --focal-point: {{ image.presentation.focal_point }};{% endif -%}
+    "
+  {% endif %}
+>
+  {%- if image != blank -%}
+    {%- if image_loading == 'eager' -%}
+      {{-
+        image
+        | image_url: width: 2400
+        | image_tag:
+          widths: '200, 400, 600, 800, 1000, 1200, 1600, 2000, 2400',
+          sizes: image_sizes,
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: image_alt
+      -}}
+    {%- else -%}
+      {{-
+        image
+        | image_url: width: 2400
+        | image_tag:
+          widths: '200, 400, 600, 800, 1000, 1200, 1600, 2000, 2400',
+          sizes: image_sizes,
+          loading: 'lazy',
+          alt: image_alt
+      -}}
+    {%- endif -%}
+  {%- else -%}
+    {{- placeholder | default: 'image' | placeholder_svg_tag: 'placeholder-svg' -}}
+  {%- endif -%}
+</div>

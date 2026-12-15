@@ -1,0 +1,193 @@
+{{ 'section-countdown-banner.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  comment
+    The timer only ever counts down to the date the merchant entered (store time zone).
+    It never restarts: once the date has passed the merchant's "ended" message is shown,
+    or the whole section is hidden.
+  endcomment
+  assign heading_tag = section.settings.heading_tag | default: 'h2'
+  assign end_input = section.settings.end_date | strip
+  assign has_date = false
+  assign is_expired = false
+  assign end_iso = ''
+
+  if end_input != blank
+    assign end_epoch = end_input | date: '%s' | plus: 0
+    if end_epoch > 0
+      assign has_date = true
+      assign now_epoch = 'now' | date: '%s' | plus: 0
+      if end_epoch <= now_epoch
+        assign is_expired = true
+      endif
+      assign zone = end_input | date: '%z'
+      assign zone_hours = zone | slice: 0, 3
+      assign zone_minutes = zone | slice: 3, 2
+      assign end_iso = end_input | date: '%Y-%m-%dT%H:%M:%S' | append: zone_hours | append: ':' | append: zone_minutes
+    endif
+  endif
+
+  assign hide_section = false
+  if has_date and is_expired and section.settings.ended_behavior == 'hide'
+    assign hide_section = true
+  endif
+  if request.design_mode
+    assign hide_section = false
+  endif
+-%}
+
+{%- unless hide_section -%}
+  <div class="color-{{ section.settings.color_scheme }} section section--countdown-banner">
+    <div class="page-width">
+      <div
+        class="countdown-banner countdown-banner--{{ section.settings.layout }}{% if section.settings.ended_behavior == 'hide' %} countdown-banner--hide-when-ended{% endif %}"
+      >
+        <div class="countdown-banner__content">
+          {%- if section.settings.subheading != blank -%}
+            <p class="countdown-banner__subheading uppercase-label">{{ section.settings.subheading }}</p>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <{{ heading_tag }} class="countdown-banner__heading h2">{{ section.settings.heading }}</{{ heading_tag }}>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="countdown-banner__text rte">{{ section.settings.text }}</div>
+          {%- endif -%}
+        </div>
+
+        {%- if has_date -%}
+          <countdown-timer class="countdown-banner__timer" data-end="{{ end_iso }}">
+            <div
+              class="countdown-banner__units"
+              role="timer"
+              aria-label="{{ 'sections.countdown.timer_label' | t }}"
+              data-active
+              {% if is_expired %}
+                hidden
+              {% endif %}
+            >
+              <div class="countdown-banner__unit">
+                <span class="countdown-banner__value" data-days>00</span>
+                <span class="countdown-banner__label text-sm">{{ 'sections.countdown.days' | t }}</span>
+              </div>
+              <div class="countdown-banner__unit">
+                <span class="countdown-banner__value" data-hours>00</span>
+                <span class="countdown-banner__label text-sm">{{ 'sections.countdown.hours' | t }}</span>
+              </div>
+              <div class="countdown-banner__unit">
+                <span class="countdown-banner__value" data-minutes>00</span>
+                <span class="countdown-banner__label text-sm">{{ 'sections.countdown.minutes' | t }}</span>
+              </div>
+              <div class="countdown-banner__unit">
+                <span class="countdown-banner__value" data-seconds>00</span>
+                <span class="countdown-banner__label text-sm">{{ 'sections.countdown.seconds' | t }}</span>
+              </div>
+            </div>
+            <p
+              class="countdown-banner__ended h4"
+              data-expired
+              {% unless is_expired %}
+                hidden
+              {% endunless %}
+            >
+              {{- section.settings.ended_message | default: section.settings.heading -}}
+            </p>
+          </countdown-timer>
+        {%- elsif request.design_mode -%}
+          <p class="countdown-banner__hint text-sm">{{ 'sections.countdown.editor_hint' | t }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.button_label != blank -%}
+          <div class="countdown-banner__actions">
+            <a
+              class="button"
+              {% if section.settings.button_link != blank %}
+                href="{{ section.settings.button_link }}"
+              {% else %}
+                role="link" aria-disabled="true"
+              {% endif %}
+            >
+              {{- section.settings.button_label -}}
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Countdown banner",
+  "tag": "section",
+  "class": "shopify-section--countdown-banner",
+  "settings": [
+    { "type": "text", "id": "subheading", "label": "Subheading" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Announce a launch or a sale end date" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h2"
+    },
+    { "type": "richtext", "id": "text", "label": "Body text" },
+    { "type": "header", "content": "Timer" },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "End date and time",
+      "info": "Use the format YYYY-MM-DD HH:MM in your store time zone, for example 2030-11-29 18:00. The timer is hidden until a valid date is entered and it never restarts."
+    },
+    {
+      "type": "select",
+      "id": "ended_behavior",
+      "label": "When the timer ends",
+      "options": [
+        { "value": "message", "label": "Show the ended message" },
+        { "value": "hide", "label": "Hide the section" }
+      ],
+      "default": "message"
+    },
+    { "type": "text", "id": "ended_message", "label": "Ended message", "default": "This offer has ended" },
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop now" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "options": [
+        { "value": "stacked", "label": "Stacked and centered" },
+        { "value": "inline", "label": "In one row" }
+      ],
+      "default": "stacked"
+    },
+    { "type": "header", "content": "Section layout" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "presets": [
+    {
+      "name": "Countdown banner"
+    }
+  ]
+}
+{% endschema %}

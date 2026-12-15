@@ -1,0 +1,33 @@
+{%- comment -%}
+  Maker card. Params: product, block.
+  Reads metafields custom.maker_bio, custom.maker_location, custom.maker_years; falls back to block settings.
+{%- endcomment -%}
+{%- liquid
+  assign bio = product.metafields.custom.maker_bio.value | default: block.settings.bio
+  assign place = product.metafields.custom.maker_location.value | default: block.settings.location
+  assign years = product.metafields.custom.maker_years.value | default: block.settings.years
+-%}
+<aside class="maker-card product__block" {{ block.shopify_attributes }}>
+  <div class="maker-card__portrait">
+    {%- if block.settings.portrait != blank -%}
+      {%- render 'image', image: block.settings.portrait, ratio: 'square', sizes: '96px', alt: product.vendor -%}
+    {%- else -%}
+      <span class="maker-card__initial" aria-hidden="true">{{ product.vendor | slice: 0, 1 }}</span>
+    {%- endif -%}
+  </div>
+  <div class="maker-card__body">
+    <p class="maker-card__kicker">{{ 'products.maker.made_by_kicker' | t }}</p>
+    <p class="maker-card__name">{{ product.vendor }}</p>
+    {%- if place != blank or years != blank -%}
+      <p class="maker-card__meta text-sm text-muted">
+        {{ place }}{% if place != blank and years != blank %} &middot; {% endif %}{{ years }}
+      </p>
+    {%- endif -%}
+    {%- if bio != blank -%}
+      <p class="maker-card__bio text-sm">{{ bio }}</p>
+    {%- endif -%}
+    <a href="{{ product.vendor | url_for_vendor }}" class="maker-card__link">
+      {{- 'products.maker.more_from' | t: maker: product.vendor -}}
+    </a>
+  </div>
+</aside>

@@ -1,0 +1,160 @@
+/*
+  Featured product: layout only.
+  Variant picker, product form, price and gallery pieces reuse the shared product classes
+  (variant-picker, product-form, product-gallery) styled by the theme's component CSS.
+*/
+.featured-product {
+  display: grid;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.featured-product.is-updating .featured-product__info {
+  opacity: 0.7;
+  transition: opacity var(--duration-short) var(--ease-out);
+}
+
+.featured-product__media {
+  display: block;
+  min-width: 0;
+}
+
+.featured-product__track {
+  display: flex;
+  gap: var(--grid-gap-x);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.featured-product__track::-webkit-scrollbar {
+  display: none;
+}
+
+.featured-product__track > .featured-product__media-item {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.featured-product__thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.featured-product__thumbnail {
+  position: relative;
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-media);
+  background: none;
+  cursor: pointer;
+}
+
+.featured-product__thumbnail.is-active,
+.featured-product__thumbnail[aria-current='true'] {
+  border-color: var(--color-foreground);
+  box-shadow: 0 0 0 0.0625rem var(--color-foreground);
+}
+
+.featured-product__thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.featured-product__thumbnail-badge {
+  position: absolute;
+  inset: auto 0.25rem 0.25rem auto;
+  display: inline-flex;
+  padding: 0.125rem;
+  border-radius: 50%;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-size: 0.625rem;
+}
+
+.featured-product__info {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.featured-product__vendor,
+.featured-product__title,
+.featured-product__tax {
+  margin: 0;
+}
+
+.featured-product__title {
+  overflow-wrap: anywhere;
+}
+
+.featured-product__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.featured-product__title-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.featured-product__price {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.featured-product__quantity {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+
+.featured-product__error {
+  margin: 0.75rem 0 0;
+  color: var(--color-sale);
+  font-size: 0.875rem;
+}
+
+.featured-product__error[hidden] {
+  display: none;
+}
+
+.featured-product__details {
+  align-self: flex-start;
+}
+
+.featured-product__custom-liquid {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 750px) {
+  .featured-product {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .featured-product--media-right .featured-product__media {
+    order: 2;
+  }
+
+  .featured-product__info {
+    gap: 1.25rem;
+    padding-block: 1rem;
+  }
+}

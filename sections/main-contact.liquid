@@ -1,0 +1,95 @@
+{{ 'section-contact-form.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--main-contact">
+  <div class="page-width{% if section.settings.width == 'narrow' %} page-width--narrow{% endif %}">
+    <header class="main-contact__header{% if section.settings.center_header %} main-contact__header--center{% endif %}">
+      <h1 class="main-contact__title h1">{{ page.title | escape }}</h1>
+      {%- if page.content != blank -%}
+        <div class="main-contact__content rte">{{ page.content }}</div>
+      {%- endif -%}
+    </header>
+
+    {%- render 'contact-form',
+      section_id: section.id,
+      show_phone: section.settings.show_phone,
+      button_label: section.settings.button_label
+    -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact page",
+  "tag": "section",
+  "class": "shopify-section--main-contact",
+  "settings": [
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Content width",
+      "options": [
+        { "value": "narrow", "label": "Narrow" },
+        { "value": "normal", "label": "Page width" }
+      ],
+      "default": "narrow"
+    },
+    {
+      "type": "checkbox",
+      "id": "center_header",
+      "label": "Center title and page content",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phone",
+      "label": "Show phone number field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "info": "Leave blank to use the default label."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

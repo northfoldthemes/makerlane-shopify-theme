@@ -1,0 +1,111 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} .section--main-cart {
+    padding-top: {{ section.settings.padding_top | times: 0.6 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section--main-cart {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--main-cart">
+  <cart-items class="page-width cart-page" data-cart-section="{{ section.id }}">
+    {%- if cart.item_count == 0 -%}
+      <div class="empty-state">
+        <h1 class="h1">{{ 'cart.general.empty' | t }}</h1>
+        <p class="text-muted">{{ 'cart.general.empty_text' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="button">{{ 'general.continue_shopping' | t }}</a>
+        {%- if shop.customer_accounts_enabled and customer == nil -%}
+          <p class="text-sm text-muted rte">{{ 'cart.general.login_prompt_html' | t: link: routes.account_login_url }}</p>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      <div class="cart-page__header">
+        <h1 class="h1">{{ 'cart.general.title' | t }}</h1>
+        <a href="{{ routes.all_products_collection_url }}" class="button button--link">{{ 'general.continue_shopping' | t }}</a>
+      </div>
+
+      <div class="cart-page__layout">
+        <div class="cart-page__items">
+          {% render 'free-shipping-bar' %}
+          <p class="form-message form-message--error" data-cart-error role="alert" hidden></p>
+          {% render 'cart-line-items', id_prefix: 'Cart', form_id: 'CartForm' %}
+        </div>
+
+        <form action="{{ routes.cart_url }}" method="post" id="CartForm" class="cart-page__summary card">
+          {%- if settings.cart_show_note -%}
+            <div class="field">
+              <label class="field__label" for="CartNote">{{ 'cart.general.note' | t }}</label>
+              <textarea
+                class="field__input"
+                id="CartNote"
+                name="note"
+                placeholder="{{ 'cart.general.note_placeholder' | t }}"
+              >{{ cart.note }}</textarea>
+            </div>
+          {%- endif -%}
+
+          {% render 'cart-summary' %}
+
+          <noscript>
+            <button type="submit" name="update" class="button button--secondary button--full">
+              {{ 'cart.general.update' | t }}
+            </button>
+          </noscript>
+          <button type="submit" name="checkout" class="button button--full">{{ 'cart.general.checkout' | t }}</button>
+
+          {%- if section.settings.show_dynamic_checkout and additional_checkout_buttons -%}
+            <div class="cart-page__dynamic-checkout additional-checkout-buttons">
+              {{ content_for_additional_checkout_buttons }}
+            </div>
+          {%- endif -%}
+        </form>
+      </div>
+    {%- endif -%}
+  </cart-items>
+</div>
+
+{% schema %}
+{
+  "name": "Cart",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "Show dynamic checkout buttons",
+      "info": "Customers see their preferred payment method, such as Shop Pay or PayPal.",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

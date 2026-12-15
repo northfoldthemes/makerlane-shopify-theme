@@ -1,0 +1,346 @@
+{{ 'component-facets.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section--main-collection {
+    padding-top: {{ section.settings.padding_top | times: 0.6 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section--main-collection {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign filter_layout = section.settings.filter_layout
+  assign show_filters = false
+  if section.settings.enable_filtering and collection.filters.size > 0
+    assign show_filters = true
+  endif
+  assign grid_sizes = '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+  if section.settings.columns_mobile == '1'
+    assign grid_sizes = '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 100vw'
+  endif
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--main-collection">
+  <div class="page-width">
+    <header class="collection-header{% if section.settings.show_image and collection.image %} collection-header--with-image{% endif %}">
+      <div class="collection-header__text stack">
+        <h1 class="h1">{{ collection.title }}</h1>
+        {%- if section.settings.show_description and collection.description != blank -%}
+          <div class="collection-header__description rte text-muted">{{ collection.description }}</div>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.show_view_toggle -%}
+        <div class="view-toggle" data-view-toggle-group role="group" aria-label="{{ 'collections.general.view' | t }}">
+          <button type="button" class="view-toggle__button" data-view-toggle="grid" aria-pressed="true">{{ 'collections.general.view_grid' | t }}</button>
+          <button type="button" class="view-toggle__button" data-view-toggle="list" aria-pressed="false">{{ 'collections.general.view_list' | t }}</button>
+        </div>
+      {%- endif -%}
+      {%- if section.settings.show_image and collection.image -%}
+        <div class="collection-header__image">
+          {%- render 'image',
+            image: collection.image,
+            ratio: 'wide',
+            sizes: '(min-width: 990px) 40vw, 100vw',
+            loading: 'eager',
+            alt: collection.image.alt
+          -%}
+        </div>
+      {%- endif -%}
+    </header>
+
+    {%- paginate collection.products by section.settings.products_per_page -%}
+      {%- liquid
+        if collection.products_count == collection.all_products_count
+          assign count_label = 'collections.general.products_count' | t: count: collection.products_count
+        else
+          assign count_label = 'collections.general.products_count_of' | t: count: collection.products_count, total: collection.all_products_count
+        endif
+      -%}
+      <facets-form
+        class="collection collection--filters-{{ filter_layout }}{% unless show_filters %} collection--no-filters{% endunless %}"
+        data-section-id="{{ section.id }}"
+      >
+        <div class="collection__toolbar" data-facets-region="toolbar">
+          {%- render 'facets',
+            part: 'toolbar',
+            results: collection,
+            results_url: collection.url,
+            section_id: section.id,
+            layout: filter_layout,
+            enable_filter: section.settings.enable_filtering,
+            enable_sort: section.settings.enable_sorting,
+            count_label: count_label
+          -%}
+        </div>
+
+        <div class="collection__layout">
+          <div class="collection__filters" data-facets-region="filters">
+            {%- render 'facets',
+              part: 'filters',
+              results: collection,
+              results_url: collection.url,
+              section_id: section.id,
+              layout: filter_layout,
+              enable_filter: section.settings.enable_filtering,
+              enable_sort: section.settings.enable_sorting,
+              results_count: collection.products_count
+            -%}
+          </div>
+
+          <div class="collection__results" id="ProductGrid-{{ section.id }}" data-facets-region="results">
+            {%- if collection.products.size == 0 -%}
+              <div class="empty-state">
+                {%- if collection.all_products_count == 0 -%}
+                  <p class="h4">{{ 'collections.general.empty' | t }}</p>
+                  <a href="{{ routes.all_products_collection_url }}" class="button">{{ 'general.continue_shopping' | t }}</a>
+                {%- else -%}
+                  <p class="h4">{{ 'collections.general.no_matches' | t }}</p>
+                  <a href="{{ collection.url }}" class="button button--secondary" data-facets-link>
+                    {{- 'collections.facets.clear_all' | t -}}
+                  </a>
+                {%- endif -%}
+              </div>
+            {%- else -%}
+              <ul
+                class="grid grid--{{ section.settings.columns_desktop }} grid--mobile-{{ section.settings.columns_mobile }} collection__grid"
+                data-product-grid
+                role="list"
+              >
+                {%- for product in collection.products -%}
+                  {%- assign lazy_load = true -%}
+                  {%- if forloop.index <= 4 and paginate.current_page == 1 -%}
+                    {%- assign lazy_load = false -%}
+                  {%- endif -%}
+                  {%- if forloop.index == section.settings.note_position and section.settings.note_heading != blank and paginate.current_page == 1 -%}
+                    <li class="collection__item collection__item--note">
+                      <aside class="maker-note-tile">
+                        <p class="maker-note-tile__kicker">{{ section.settings.note_kicker }}</p>
+                        <h2 class="maker-note-tile__heading">{{ section.settings.note_heading }}</h2>
+                        {%- if section.settings.note_text != blank -%}
+                          <p>{{ section.settings.note_text }}</p>
+                        {%- endif -%}
+                        {%- if section.settings.note_link_label != blank -%}
+                          <a href="{{ section.settings.note_link | default: routes.root_url }}" class="button button--small">{{ section.settings.note_link_label }}</a>
+                        {%- endif -%}
+                      </aside>
+                    </li>
+                  {%- endif -%}
+                  <li class="collection__item">
+                    {%- render 'product-card',
+                      product: product,
+                      sizes: grid_sizes,
+                      lazy: lazy_load,
+                      show_rating: section.settings.show_rating,
+                      section_id: section.id
+                    -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+
+              {%- if section.settings.pagination == 'load_more' -%}
+                <div class="collection__load-more" data-load-more-wrapper>
+                  {%- if paginate.next -%}
+                    <a href="{{ paginate.next.url }}" class="button button--secondary" data-load-more>
+                      {{- 'collections.general.load_more' | t -}}
+                    </a>
+                  {%- endif -%}
+                </div>
+              {%- else -%}
+                {% render 'pagination', paginate: paginate %}
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+        </div>
+      </facets-form>
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collection banner"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show collection description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show collection image",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Product grid"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 8,
+      "max": 36,
+      "step": 4,
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" },
+        { "value": "5", "label": "5" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show product rating",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "pagination",
+      "label": "Pagination",
+      "options": [
+        { "value": "numbered", "label": "Page numbers" },
+        { "value": "load_more", "label": "Load more button" }
+      ],
+      "default": "numbered"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_toggle",
+      "label": "Show grid and list view toggle",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Note tile in the grid"
+    },
+    {
+      "type": "range",
+      "id": "note_position",
+      "label": "Position in grid",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "note_kicker",
+      "label": "Kicker",
+      "default": "From the studio"
+    },
+    {
+      "type": "text",
+      "id": "note_heading",
+      "label": "Heading",
+      "info": "Leave empty to hide the tile.",
+      "default": "Made to order, made with you"
+    },
+    {
+      "type": "textarea",
+      "id": "note_text",
+      "label": "Text",
+      "default": "Pieces marked made to order are started once you buy them. Lead times are on every product page."
+    },
+    {
+      "type": "text",
+      "id": "note_link_label",
+      "label": "Link label",
+      "default": "Ask about a custom piece"
+    },
+    {
+      "type": "url",
+      "id": "note_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Filtering and sorting"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Enable filtering",
+      "info": "Manage filters with the Shopify Search and Discovery app.",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "filter_layout",
+      "label": "Filter layout on desktop",
+      "info": "Filters always open in a drawer on mobile.",
+      "options": [
+        { "value": "sidebar", "label": "Sidebar" },
+        { "value": "top", "label": "Top bar" },
+        { "value": "drawer", "label": "Drawer" }
+      ],
+      "default": "sidebar"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sorting",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,33 @@
+{{ 'section-spacer.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .spacer {
+    height: {{ section.settings.height_mobile }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .spacer {
+      height: {{ section.settings.height }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--spacer">
+  <div class="spacer" aria-hidden="true"></div>
+</div>
+
+{% schema %}
+{
+  "name": "Spacer",
+  "class": "shopify-section--spacer",
+  "settings": [
+    { "type": "range", "id": "height", "label": "Height on desktop", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "height_mobile", "label": "Height on mobile", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 40 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [
+    {
+      "name": "Spacer"
+    }
+  ]
+}
+{% endschema %}

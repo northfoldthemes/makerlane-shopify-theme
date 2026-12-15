@@ -1,0 +1,166 @@
+{{ 'section-image-gallery.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  #shopify-section-{{ section.id }} .image-gallery {
+    --gallery-columns: {{ section.settings.columns }};
+    --gallery-gap: {{ section.settings.gap | divided_by: 16.0 }}rem;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign desktop_vw = 100 | divided_by: section.settings.columns
+  assign double_vw = desktop_vw | times: 2
+  assign sizes_single = '(min-width: 750px) ' | append: desktop_vw | append: 'vw, 50vw'
+  assign sizes_double = '(min-width: 750px) ' | append: double_vw | append: 'vw, 100vw'
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--image-gallery">
+  <div class="{% if section.settings.full_width %}image-gallery-wrapper{% else %}page-width{% endif %}">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="{% if section.settings.full_width %}page-width{% endif %}">
+        {%- render 'section-header',
+          heading: section.settings.heading,
+          subheading: section.settings.subheading,
+          heading_tag: section.settings.heading_tag,
+          align: 'center'
+        -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="image-gallery__container">
+        <ul class="image-gallery" role="list">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign gallery_image = block.settings.image
+              assign image_sizes = sizes_single
+              if block.settings.size == 'wide' or block.settings.size == 'large'
+                assign image_sizes = sizes_double
+              endif
+              assign focal_style = 'object-position: ' | append: gallery_image.presentation.focal_point
+              assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+              assign placeholder_name = 'collection-' | append: placeholder_index
+            -%}
+            <li class="image-gallery__item image-gallery__item--{{ block.settings.size }}" {{ block.shopify_attributes }}>
+              {%- capture gallery_media -%}
+                {%- if gallery_image != blank -%}
+                  {{
+                    gallery_image
+                    | image_url: width: 2000
+                    | image_tag:
+                      widths: '200, 400, 600, 800, 1000, 1200, 1600, 2000',
+                      sizes: image_sizes,
+                      loading: 'lazy',
+                      class: 'image-gallery__image',
+                      style: focal_style
+                  }}
+                {%- else -%}
+                  {{ placeholder_name | placeholder_svg_tag: 'image-gallery__placeholder' }}
+                {%- endif -%}
+                {%- if block.settings.caption != blank -%}
+                  <span class="image-gallery__caption text-sm">{{ block.settings.caption }}</span>
+                {%- endif -%}
+              {%- endcapture -%}
+
+              {%- if block.settings.link != blank -%}
+                <a href="{{ block.settings.link }}" class="image-gallery__media image-gallery__media--link">
+                  {{ gallery_media }}
+                </a>
+              {%- else -%}
+                <div class="image-gallery__media">{{ gallery_media }}</div>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Image gallery",
+  "tag": "section",
+  "class": "shopify-section--image-gallery",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 16,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Gallery" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "info": "Use H1 only when this is the first heading on the page.",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" }
+      ],
+      "default": "h2"
+    },
+    { "type": "inline_richtext", "id": "subheading", "label": "Subheading" },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "info": "Mobile always shows 2 columns.",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    { "type": "range", "id": "gap", "label": "Space between images", "min": 0, "max": 32, "step": 4, "unit": "px", "default": 8 },
+    { "type": "checkbox", "id": "full_width", "label": "Make gallery full width", "default": false },
+    { "type": "header", "content": "Section layout" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        {
+          "type": "select",
+          "id": "size",
+          "label": "Tile size",
+          "options": [
+            { "value": "standard", "label": "Standard" },
+            { "value": "tall", "label": "Tall" },
+            { "value": "wide", "label": "Wide" },
+            { "value": "large", "label": "Large" }
+          ],
+          "default": "standard"
+        },
+        { "type": "text", "id": "caption", "label": "Caption" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image gallery",
+      "blocks": [
+        { "type": "image", "settings": { "size": "large" } },
+        { "type": "image" },
+        { "type": "image", "settings": { "size": "tall" } },
+        { "type": "image" },
+        { "type": "image", "settings": { "size": "wide" } },
+        { "type": "image" }
+      ]
+    }
+  ]
+}
+{% endschema %}

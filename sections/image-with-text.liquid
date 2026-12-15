@@ -1,0 +1,243 @@
+{{ 'section-image-with-text.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--image-with-text">
+  <div class="page-width">
+    <div
+      class="image-with-text image-with-text--image-{{ section.settings.image_position }} image-with-text--{{ section.settings.image_width }} image-with-text--align-{{ section.settings.vertical_align }}"
+    >
+      <div
+        class="image-with-text__media"
+        {% if section.settings.image != blank %}
+          style="--focal-point: {{ section.settings.image.presentation.focal_point }}"
+        {% endif %}
+        data-reveal
+      >
+        {%- render 'image',
+          image: section.settings.image,
+          ratio: section.settings.image_ratio,
+          sizes: '(min-width: 990px) 50vw, (min-width: 750px) 50vw, 100vw',
+          placeholder: 'lifestyle-1'
+        -%}
+      </div>
+
+      <div class="image-with-text__content" data-reveal>
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'caption' -%}
+              {%- if block.settings.text != blank -%}
+                <p class="image-with-text__caption uppercase-label" {{ block.shopify_attributes }}>
+                  {{- block.settings.text -}}
+                </p>
+              {%- endif -%}
+            {%- when 'heading' -%}
+              {%- if block.settings.heading != blank -%}
+                {%- assign heading_tag = block.settings.heading_tag | default: 'h2' -%}
+                <{{ heading_tag }} class="image-with-text__heading {{ block.settings.heading_size }}" {{ block.shopify_attributes }}>
+                  {{- block.settings.heading -}}
+                </{{ heading_tag }}>
+              {%- endif -%}
+            {%- when 'text' -%}
+              {%- if block.settings.text != blank -%}
+                <div class="image-with-text__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+              {%- endif -%}
+            {%- when 'list' -%}
+              {%- assign list_items = block.settings.items | newline_to_br | split: '<br />' -%}
+              <ul class="image-with-text__list" {{ block.shopify_attributes }}>
+                {%- for item in list_items -%}
+                  {%- assign item_text = item | strip -%}
+                  {%- if item_text != blank -%}
+                    <li class="image-with-text__list-item">
+                      {% render 'icon', name: 'check' %}
+                      <span>{{ item_text | escape }}</span>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            {%- when 'button' -%}
+              {%- if block.settings.button_label != blank -%}
+                <div class="image-with-text__buttons" {{ block.shopify_attributes }}>
+                  <a
+                    class="button{% if block.settings.style == 'secondary' %} button--secondary{% elsif block.settings.style == 'link' %} button--link{% endif %}"
+                    {% if block.settings.button_link != blank %}
+                      href="{{ block.settings.button_link }}"
+                    {% else %}
+                      role="link" aria-disabled="true"
+                    {% endif %}
+                  >
+                    {{- block.settings.button_label -}}
+                  </a>
+                </div>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Image with text",
+  "tag": "section",
+  "class": "shopify-section--image-with-text",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "natural", "label": "Adapt to image" },
+        { "value": "square", "label": "Square" },
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "landscape", "label": "Landscape" },
+        { "value": "wide", "label": "Wide" }
+      ],
+      "default": "landscape"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Desktop image position",
+      "info": "The image always comes first on mobile.",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "image_width",
+      "label": "Desktop image width",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "vertical_align",
+      "label": "Desktop content position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "middle", "label": "Middle" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "middle"
+    },
+    { "type": "header", "content": "Section layout" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "caption",
+      "name": "Caption",
+      "limit": 2,
+      "settings": [{ "type": "text", "id": "text", "label": "Caption", "default": "About us" }]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 2,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Pair an image with text" },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Heading level",
+          "info": "Use H1 only when this is the first heading on the page.",
+          "options": [
+            { "value": "h1", "label": "H1" },
+            { "value": "h2", "label": "H2" },
+            { "value": "h3", "label": "H3" }
+          ],
+          "default": "h2"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Heading size",
+          "options": [
+            { "value": "h3", "label": "Small" },
+            { "value": "h2", "label": "Medium" },
+            { "value": "h1", "label": "Large" }
+          ],
+          "default": "h2"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Body text",
+          "default": "<p>Use this space to describe a product, a collection or the story behind your store. Add an image that supports the message.</p>"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "name": "Checklist",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "items",
+          "label": "List items",
+          "info": "Add one item per line.",
+          "default": "Describe a first benefit\nDescribe a second benefit\nDescribe a third benefit"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 2,
+      "settings": [
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Learn more" },
+        { "type": "url", "id": "button_link", "label": "Button link" },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Button style",
+          "options": [
+            { "value": "primary", "label": "Primary" },
+            { "value": "secondary", "label": "Secondary" },
+            { "value": "link", "label": "Link" }
+          ],
+          "default": "primary"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with text",
+      "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }]
+    }
+  ]
+}
+{% endschema %}

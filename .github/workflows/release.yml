@@ -1,0 +1,16 @@
+# Pushing a tag such as v1.0.0 builds the Shopify upload zip and publishes it as a release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: zip -r "makerlane-${GITHUB_REF_NAME#v}.zip" assets config layout locales sections snippets templates
+      - run: gh release create "$GITHUB_REF_NAME" makerlane-*.zip --verify-tag --title "Makerlane ${GITHUB_REF_NAME#v}" --notes "Download the makerlane zip below and upload it to Shopify as it is. The install steps are in the README."
+        env:
+          GH_TOKEN: ${{ github.token }}

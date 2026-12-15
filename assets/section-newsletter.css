@@ -1,0 +1,105 @@
+/* Email signup */
+.newsletter {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 36rem;
+  min-width: 0;
+}
+
+.newsletter--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.newsletter--boxed {
+  padding: 1.5rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.newsletter__intro {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.newsletter__heading {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.newsletter__form {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.newsletter__label {
+  display: block;
+}
+
+.newsletter__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.newsletter__input {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.newsletter__button {
+  flex: 1 1 auto;
+}
+
+.newsletter__message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  text-align: start;
+}
+
+.newsletter--center .newsletter__message {
+  justify-content: center;
+}
+
+.newsletter__message--success {
+  padding: 0.875rem 1rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-input);
+  font-weight: var(--font-body-weight-bold);
+}
+
+.newsletter__message--success .icon {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--color-accent);
+}
+
+.newsletter__message--error {
+  color: var(--color-sale);
+  font-size: 0.875rem;
+}
+
+.newsletter__disclaimer {
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 750px) {
+  .newsletter--boxed {
+    padding: 3rem;
+  }
+
+  .newsletter__button {
+    flex: 0 0 auto;
+  }
+
+  .newsletter--split {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    max-width: none;
+  }
+}

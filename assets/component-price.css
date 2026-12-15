@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Price
+   ========================================================================== */
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.price__current {
+  font-weight: var(--font-body-weight-bold);
+}
+
+.price__current--sale {
+  color: var(--color-sale);
+}
+
+.price__compare {
+  color: var(--color-muted);
+  font-size: 0.9em;
+}
+
+.price__unit {
+  flex-basis: 100%;
+}
+
+.price--large {
+  font-size: 1.375rem;
+}
+
+.price--large .price__compare {
+  font-size: 0.8em;
+}

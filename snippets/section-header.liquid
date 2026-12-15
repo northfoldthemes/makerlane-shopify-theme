@@ -1,0 +1,44 @@
+{%- comment -%}
+  Section heading row: heading (and optional subheading) on the left, optional link on the right.
+  Outputs nothing when heading, subheading and link are all blank.
+
+  Params:
+    heading        string
+    subheading     string (may contain inline rich text)
+    link_url       url
+    link_label     string
+    heading_tag    'h1' | 'h2' | 'h3' (default 'h2')
+    heading_class  size class (default 'h2')
+    align          'left' (default) | 'center'
+
+  Usage:
+    {% render 'section-header', heading: section.settings.heading, link_url: collection.url, link_label: 'View all' %}
+{%- endcomment -%}
+{%- liquid
+  assign header_tag = heading_tag | default: 'h2'
+  assign header_class = heading_class | default: 'h2'
+  assign has_link = false
+  if link_url != blank and link_label != blank
+    assign has_link = true
+  endif
+-%}
+{%- if heading != blank or subheading != blank or has_link -%}
+  <div class="section-header{% if align == 'center' %} section-header--center{% endif %}">
+    {%- if heading != blank or subheading != blank -%}
+      <div class="section-header__text">
+        {%- if heading != blank -%}
+          <{{ header_tag }} class="section-header__heading {{ header_class }}">{{ heading }}</{{ header_tag }}>
+        {%- endif -%}
+        {%- if subheading != blank -%}
+          <div class="section-header__subheading text-muted">{{ subheading }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if has_link -%}
+      <a href="{{ link_url }}" class="section-header__link button button--link">
+        {{- link_label -}}
+        {% render 'icon', name: 'arrow-right' %}
+      </a>
+    {%- endif -%}
+  </div>
+{%- endif -%}

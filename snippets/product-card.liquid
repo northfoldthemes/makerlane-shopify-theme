@@ -1,0 +1,177 @@
+{%- comment -%}
+  Product card. Renders an onboarding placeholder when product is blank.
+
+  Params (all optional except product; unset options fall back to theme settings):
+    product               product object
+    image_ratio           'portrait' | 'square' | 'landscape' | 'natural'
+    show_vendor           boolean
+    show_secondary_image  boolean
+    show_quick_add        boolean
+    show_rating           boolean (default false)
+    sizes                 sizes attribute for the image
+    lazy                  boolean (default true)
+    section_id            section id, used to build unique form ids
+    placeholder           placeholder_svg_tag name for blank products (default 'product-1')
+
+  Usage:
+    {% render 'product-card', product: product, section_id: section.id %}
+{%- endcomment -%}
+{%- liquid
+  assign card_ratio = image_ratio | default: settings.card_image_ratio | default: 'portrait'
+  assign card_sizes = sizes | default: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+  if show_vendor == nil
+    assign show_vendor = settings.card_show_vendor
+  endif
+  if show_secondary_image == nil
+    assign show_secondary_image = settings.card_show_secondary_image
+  endif
+  if show_quick_add == nil
+    assign show_quick_add = settings.card_quick_add
+  endif
+  assign card_loading = 'lazy'
+  if lazy == false
+    assign card_loading = 'eager'
+  endif
+  assign card_class = 'product-card product-card--align-' | append: settings.card_align
+  assign card_placeholder = placeholder | default: 'product-1'
+-%}
+{%- if product == blank -%}
+  <div class="{{ card_class }} product-card--placeholder">
+    <div class="product-card__media">
+      {% render 'image', image: nil, ratio: card_ratio, placeholder: card_placeholder %}
+    </div>
+    <div class="product-card__info">
+      {%- if show_vendor -%}
+        <p class="product-card__vendor uppercase-label text-muted">{{ 'products.product.placeholder_vendor' | t }}</p>
+      {%- endif -%}
+      <h3 class="product-card__title">{{ 'products.product.placeholder_title' | t }}</h3>
+      {% render 'price', product: nil %}
+    </div>
+  </div>
+{%- else -%}
+  {%- liquid
+    assign on_sale = false
+    if product.compare_at_price_min > product.price_min
+      assign on_sale = true
+    endif
+    assign second_media = nil
+    if show_secondary_image and product.media.size > 1
+      assign second_media = product.media[1]
+    endif
+  -%}
+  <div class="{{ card_class }}{% if second_media %} product-card--has-secondary{% endif %}" data-product-card>
+    <div class="product-card__media">
+      <a href="{{ product.url }}" class="product-card__media-link" tabindex="-1" aria-hidden="true">
+        {%- render 'image',
+          image: product.featured_media,
+          ratio: card_ratio,
+          sizes: card_sizes,
+          loading: card_loading,
+          alt: product.featured_media.alt,
+          placeholder: 'product-1'
+        -%}
+        {%- if second_media -%}
+          {%- render 'image',
+            image: second_media,
+            ratio: card_ratio,
+            sizes: card_sizes,
+            loading: 'lazy',
+            alt: '',
+            class: 'product-card__secondary'
+          -%}
+        {%- endif -%}
+      </a>
+
+      {%- if product.available == false or on_sale -%}
+        <div class="product-card__badges">
+          {%- if product.available == false -%}
+            <span class="badge badge--soldout">{{ 'products.product.sold_out' | t }}</span>
+          {%- elsif on_sale -%}
+            <span class="badge badge--sale">{{ 'products.product.on_sale' | t }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if show_quick_add and product.available -%}
+        <div class="product-card__quick-add">
+          {%- if product.has_only_default_variant and product.selling_plan_groups.size == 0 -%}
+            {%- assign quick_form_id = 'QuickAdd-' | append: section_id | append: '-' | append: product.id -%}
+            <product-form data-quick-add>
+              {%- form 'product', product, id: quick_form_id, novalidate: 'novalidate' -%}
+                <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                <button
+                  type="submit"
+                  name="add"
+                  class="button button--small button--full"
+                  aria-label="{{ 'products.product.quick_add_label' | t: product: product.title | escape }}"
+                >
+                  {{ 'products.product.quick_add' | t }}
+                </button>
+              {%- endform -%}
+            </product-form>
+          {%- else -%}
+            <a
+              href="{{ product.url }}"
+              class="button button--small button--full"
+              aria-label="{{ 'products.product.choose_options_label' | t: product: product.title | escape }}"
+            >
+              {{ 'products.product.choose_options' | t }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="product-card__info">
+      {%- if show_vendor -%}
+        <p class="product-card__byline">
+          <span class="product-card__byline-label">{{ 'products.product.made_by' | t }}</span>
+          <a href="{{ product.vendor | url_for_vendor }}" class="product-card__maker">{{ product.vendor }}</a>
+        </p>
+      {%- endif -%}
+      <h3 class="product-card__title">
+        <a href="{{ product.url }}" class="product-card__link">{{ product.title }}</a>
+      </h3>
+      {%- if show_rating and product.metafields.reviews.rating.value != blank -%}
+        {%- liquid
+          assign rating = product.metafields.reviews.rating.value
+          assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+        -%}
+        <div class="rating">
+          <span
+            class="rating__stars"
+            role="img"
+            aria-label="{{ 'products.product.rating' | t: rating: rating.rating, max: rating.scale_max }}"
+            style="--rating: {{ rating.rating }}; --rating-max: {{ rating.scale_max }}"
+          ></span>
+          <span class="text-muted" aria-hidden="true">({{ rating_count }})</span>
+          <span class="visually-hidden">{{ 'products.product.reviews' | t: count: rating_count }}</span>
+        </div>
+      {%- endif -%}
+      <div class="product-card__foot">
+        {% render 'price', product: product %}
+        {%- liquid
+          assign lead = product.metafields.custom.lead_time.value
+          assign chip_made = false
+          assign chip_pers = false
+          if lead != blank or product.tags contains 'made-to-order'
+            assign chip_made = true
+          endif
+          if product.metafields.custom.personalisable.value == true or product.tags contains 'personalised'
+            assign chip_pers = true
+          endif
+        -%}
+        {%- if chip_made or chip_pers -%}
+          <ul class="product-card__chips" role="list">
+            {%- if chip_made -%}
+              <li class="chip">{{ 'products.product.chip_made_to_order' | t }}</li>
+            {%- endif -%}
+            {%- if chip_pers -%}
+              <li class="chip chip--accent">{{ 'products.product.chip_personalised' | t }}</li>
+            {%- endif -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}

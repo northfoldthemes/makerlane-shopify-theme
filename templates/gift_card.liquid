@@ -1,0 +1,232 @@
+{% layout none %}
+{%- liquid
+  assign formatted_initial_value = gift_card.initial_value | money_without_trailing_zeros: gift_card.currency
+  assign gift_card_balance = gift_card.balance | money
+-%}
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="{{ canonical_url }}">
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    {%- unless settings.type_body_font.system? and settings.type_heading_font.system? -%}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- endunless -%}
+
+    <title>{{ 'gift_card.title' | t: value: formatted_initial_value, shop: shop.name | strip_html }}</title>
+    <meta name="description" content="{{ 'gift_card.instructions' | t }}">
+
+    <script>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+
+    {{ content_for_header }}
+
+    {% style %}
+      {% render 'css-variables' %}
+
+      .gift-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        max-width: 30rem;
+        margin: 0 auto;
+        padding: clamp(2rem, 6vw, 4rem) var(--page-margin);
+        text-align: center;
+      }
+      .gift-card__panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+        width: 100%;
+        padding: 2rem 1.5rem;
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-card);
+      }
+      .gift-card__image {
+        width: 100%;
+      }
+      .gift-card__qr {
+        display: flex;
+        justify-content: center;
+        min-width: 120px;
+        min-height: 120px;
+        padding: 0.75rem;
+        background: #fff;
+        border-radius: var(--radius-input);
+      }
+      .gift-card__qr img,
+      .gift-card__qr canvas {
+        width: 144px;
+        height: 144px;
+      }
+      .gift-card__code {
+        width: 100%;
+        text-align: center;
+        font-size: 1.25rem;
+        letter-spacing: 0.08em;
+      }
+      .gift-card__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+      .gift-card__wallet img {
+        height: 44px;
+        width: auto;
+      }
+      @media print {
+        .gift-card__actions,
+        .gift-card__copy {
+          display: none;
+        }
+      }
+    {% endstyle %}
+
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+  </head>
+
+  <body class="template-gift-card">
+    <main class="gift-card" id="MainContent">
+      <header class="stack">
+        <p class="h4">
+          <a href="{{ routes.root_url }}">
+            {%- if settings.logo != blank -%}
+              {%- liquid
+                assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio | round
+                assign logo_sizes = settings.logo_width | append: 'px'
+                assign logo_alt = settings.logo.alt | default: shop.name
+              -%}
+              {{
+                settings.logo
+                | image_url: width: 600
+                | image_tag:
+                  widths: '100, 200, 300, 400, 600',
+                  width: settings.logo_width,
+                  height: logo_height,
+                  sizes: logo_sizes,
+                  alt: logo_alt,
+                  loading: 'eager'
+              }}
+            {%- else -%}
+              {{ shop.name }}
+            {%- endif -%}
+          </a>
+        </p>
+        <h1 class="h2">{{ 'gift_card.title' | t: value: formatted_initial_value, shop: shop.name }}</h1>
+      </header>
+
+      <div class="gift-card__panel">
+        {%- if gift_card.product.featured_image -%}
+          <div class="gift-card__image">
+            {%- render 'image',
+              image: gift_card.product.featured_image,
+              ratio: 'landscape',
+              sizes: '(min-width: 750px) 432px, 90vw',
+              loading: 'eager',
+              alt: ''
+            -%}
+          </div>
+        {%- endif -%}
+
+        <div class="stack" style="--stack-gap: 0.25rem">
+          <p class="uppercase-label text-muted">{{ 'gift_card.balance' | t }}</p>
+          <p class="h1">{{ gift_card_balance }}</p>
+          {%- if gift_card.balance != gift_card.initial_value -%}
+            <p class="text-sm text-muted">{{ 'gift_card.initial_value' | t }}: {{ gift_card.initial_value | money }}</p>
+          {%- endif -%}
+          {%- if gift_card.enabled == false -%}
+            <p><span class="badge badge--soldout">{{ 'gift_card.disabled' | t }}</span></p>
+          {%- elsif gift_card.expired -%}
+            <p><span class="badge badge--soldout">{{ 'gift_card.expired' | t }}</span></p>
+          {%- elsif gift_card.expires_on -%}
+            {%- assign expiry_date = gift_card.expires_on | date: format: 'date' -%}
+            <p class="text-sm text-muted">{{ 'gift_card.expires_on' | t: date: expiry_date }}</p>
+          {%- endif -%}
+        </div>
+
+        <div
+          class="gift-card__qr"
+          id="GiftCardQr"
+          data-identifier="{{ gift_card.qr_identifier }}"
+          role="img"
+          aria-label="{{ 'gift_card.qr_alt' | t }}"
+        ></div>
+
+        <div class="field">
+          <label class="field__label" for="GiftCardCode">{{ 'gift_card.code_label' | t }}</label>
+          <input
+            class="field__input gift-card__code"
+            type="text"
+            id="GiftCardCode"
+            value="{{ gift_card.code | format_code }}"
+            readonly
+            spellcheck="false"
+          >
+        </div>
+        <button type="button" class="button button--secondary button--small gift-card__copy no-js-hidden" id="GiftCardCopy">
+          {{ 'gift_card.copy_code' | t }}
+        </button>
+        <p class="text-sm text-muted">{{ 'gift_card.instructions' | t }}</p>
+        <p class="visually-hidden" role="status" id="GiftCardStatus"></p>
+      </div>
+
+      <div class="gift-card__actions">
+        {%- if gift_card.pass_url -%}
+          <a href="{{ gift_card.pass_url }}" class="gift-card__wallet">
+            <img
+              src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
+              width="120"
+              height="40"
+              alt="{{ 'gift_card.add_to_apple_wallet' | t }}"
+              loading="lazy"
+            >
+          </a>
+        {%- endif -%}
+        <a href="{{ shop.url }}" class="button">{{ 'gift_card.shop_link' | t }}</a>
+        <button type="button" class="button button--secondary no-js-hidden" id="GiftCardPrint">
+          {{ 'gift_card.print' | t }}
+        </button>
+      </div>
+    </main>
+
+    <script>
+      window.addEventListener('DOMContentLoaded', function () {
+        var qr = document.getElementById('GiftCardQr');
+        if (qr && window.QRCode) {
+          new QRCode(qr, { text: qr.dataset.identifier, width: 144, height: 144 });
+        }
+
+        var print = document.getElementById('GiftCardPrint');
+        if (print) {
+          print.addEventListener('click', function () {
+            window.print();
+          });
+        }
+
+        var copy = document.getElementById('GiftCardCopy');
+        var code = document.getElementById('GiftCardCode');
+        var status = document.getElementById('GiftCardStatus');
+        if (copy && code && navigator.clipboard) {
+          copy.addEventListener('click', function () {
+            navigator.clipboard.writeText(code.value.replace(/\s/g, '')).then(function () {
+              status.textContent = {{ 'gift_card.copied' | t | json }};
+              copy.textContent = {{ 'gift_card.copied' | t | json }};
+            });
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

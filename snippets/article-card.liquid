@@ -1,0 +1,63 @@
+{%- comment -%}
+  Blog article card. Renders an onboarding placeholder when article is blank.
+
+  Params:
+    article       article object
+    image_ratio   'landscape' (default) | 'square' | 'portrait' | 'wide' | 'natural'
+    show_date     boolean (default true)
+    show_excerpt  boolean (default true)
+    show_author   boolean (default false)
+    sizes         sizes attribute for the image
+
+  Usage:
+    {% render 'article-card', article: article, image_ratio: 'landscape' %}
+{%- endcomment -%}
+{%- liquid
+  assign card_ratio = image_ratio | default: 'landscape'
+  assign card_sizes = sizes | default: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+  if show_date == nil
+    assign show_date = true
+  endif
+  if show_excerpt == nil
+    assign show_excerpt = true
+  endif
+-%}
+<article class="article-card{% if article == blank %} article-card--placeholder{% endif %}">
+  {%- if article != blank -%}
+    {%- if article.image -%}
+      <a href="{{ article.url }}" class="article-card__media" tabindex="-1" aria-hidden="true">
+        {% render 'image', image: article.image, ratio: card_ratio, sizes: card_sizes, alt: '' %}
+      </a>
+    {%- endif -%}
+    <div class="article-card__info">
+      {%- if show_date or show_author -%}
+        <p class="article-card__meta text-sm text-muted">
+          {%- if show_date -%}
+            {{ article.published_at | time_tag: format: 'date' }}
+          {%- endif -%}
+          {%- if show_author -%}
+            <span>{{ 'blogs.article.by_author' | t: author: article.author }}</span>
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+      <h3 class="article-card__title h4">
+        <a href="{{ article.url }}" class="article-card__link">{{ article.title }}</a>
+      </h3>
+      {%- if show_excerpt -%}
+        <p class="article-card__excerpt text-muted">
+          {{ article.excerpt_or_content | strip_html | truncatewords: 26 }}
+        </p>
+      {%- endif -%}
+    </div>
+  {%- else -%}
+    <div class="article-card__media">
+      {% render 'image', image: nil, ratio: card_ratio, placeholder: 'image' %}
+    </div>
+    <div class="article-card__info">
+      <h3 class="article-card__title h4">{{ 'blogs.article.placeholder_title' | t }}</h3>
+      {%- if show_excerpt -%}
+        <p class="article-card__excerpt text-muted">{{ 'blogs.article.placeholder_excerpt' | t }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</article>

@@ -1,0 +1,20 @@
+/* Custom Liquid: keep merchant-added markup inside the layout */
+.custom-liquid {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.custom-liquid:empty {
+  display: none;
+}
+
+.custom-liquid img,
+.custom-liquid video,
+.custom-liquid iframe {
+  max-width: 100%;
+}
+
+.custom-liquid img,
+.custom-liquid video {
+  height: auto;
+}

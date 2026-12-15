@@ -1,0 +1,76 @@
+{%- comment -%}
+  One product media item: image, Shopify video, external video or 3D model.
+  Video and 3D content is deferred: a poster with a play button is shown and the player is
+  inserted from a <template> on click. Without JS the poster links nowhere but <noscript> holds the player.
+
+  Params:
+    media     media object
+    sizes     sizes attribute
+    loading   'lazy' | 'eager'
+    ratio     'natural' | 'square' | 'portrait' | 'landscape'
+
+  Usage:
+    {% render 'product-media', media: media, sizes: '50vw', loading: 'lazy', ratio: 'natural' %}
+{%- endcomment -%}
+{%- liquid
+  assign media_ratio = ratio | default: 'natural'
+  assign media_alt = media.alt | default: product.title
+-%}
+{%- case media.media_type -%}
+  {%- when 'image' -%}
+    {% render 'image', image: media, sizes: sizes, loading: loading, ratio: media_ratio, alt: media.alt %}
+
+  {%- else -%}
+    <div class="product-media__deferred" data-deferred-media>
+      {% render 'image', image: media.preview_image, sizes: sizes, loading: loading, ratio: media_ratio, alt: media.alt %}
+      <button
+        type="button"
+        class="product-media__play"
+        data-deferred-media-button
+        aria-label="
+          {%- if media.media_type == 'model' -%}
+            {{ 'products.product.play_model' | t }}
+          {%- else -%}
+            {{ 'products.product.play_video' | t }}
+          {%- endif -%}
+        "
+      >
+        <span class="product-media__play-icon">
+          {% render 'icon', name: 'play' %}
+        </span>
+      </button>
+      <template>
+        <div class="product-media__player">
+          {%- case media.media_type -%}
+            {%- when 'video' -%}
+              {{ media | media_tag: image_size: '1600x', autoplay: true, loop: false, controls: true, preload: 'none' }}
+            {%- when 'external_video' -%}
+              {%- if media.host == 'youtube' -%}
+                {{ media | external_video_url: autoplay: true, playsinline: true, enablejsapi: true | external_video_tag: title: media_alt }}
+              {%- else -%}
+                {{ media | external_video_url: autoplay: true, playsinline: true | external_video_tag: title: media_alt }}
+              {%- endif -%}
+            {%- when 'model' -%}
+              {{ media | model_viewer_tag: image_size: '1600x', reveal: 'auto', toggleable: true, alt: media_alt }}
+          {%- endcase -%}
+        </div>
+      </template>
+      <noscript>
+        <div class="product-media__player">
+          {{ media | media_tag: image_size: '1600x', controls: true, preload: 'none' }}
+        </div>
+      </noscript>
+    </div>
+    {%- if media.media_type == 'model' -%}
+      <button
+        type="button"
+        class="button button--secondary button--small product-media__xr"
+        data-shopify-xr
+        data-shopify-model3d-id="{{ media.id }}"
+        data-shopify-title="{{ product.title | escape }}"
+        data-shopify-xr-hidden
+      >
+        {{ 'products.product.view_in_space' | t }}
+      </button>
+    {%- endif -%}
+{%- endcase -%}

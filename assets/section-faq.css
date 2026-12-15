@@ -1,0 +1,59 @@
+/* Collapsible content */
+.faq {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 50rem;
+  margin-inline: auto;
+}
+
+.faq__intro {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.faq--stacked .faq__intro {
+  text-align: center;
+}
+
+.faq__heading {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.faq__list {
+  display: block;
+  min-width: 0;
+}
+
+.faq__question {
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq__question-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.faq__question .icon {
+  flex: none;
+}
+
+.faq__answer {
+  max-width: 44rem;
+}
+
+@media (min-width: 990px) {
+  .faq--split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 4rem;
+    max-width: none;
+  }
+
+  .faq--split .faq__intro {
+    align-content: start;
+    position: sticky;
+    top: 2rem;
+  }
+}

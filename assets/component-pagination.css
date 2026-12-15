@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Pagination
+   ========================================================================== */
+.pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+
+.pagination__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.pagination__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  border: var(--border-width, 1px) solid transparent;
+  border-radius: var(--radius-button);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+a.pagination__item:hover {
+  border-color: var(--color-border);
+}
+
+.pagination__item--current {
+  border-color: var(--color-foreground);
+  font-weight: var(--font-body-weight-bold);
+}
+
+.pagination__item--gap {
+  min-width: 1.5rem;
+  color: var(--color-muted);
+}

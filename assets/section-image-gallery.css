@@ -1,0 +1,101 @@
+/*
+  Image gallery: masonry-like grid.
+  Row height equals the column width (container query units), so "tall", "wide" and
+  "large" tiles line up exactly with standard tiles; dense flow fills the gaps.
+*/
+.image-gallery__container {
+  container-type: inline-size;
+}
+
+.image-gallery {
+  --gallery-current-columns: 2;
+  --gallery-gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(var(--gallery-current-columns), minmax(0, 1fr));
+  grid-auto-rows: 10rem;
+  grid-auto-rows: calc(
+    (100cqw - var(--gallery-gap) * (var(--gallery-current-columns) - 1)) / var(--gallery-current-columns)
+  );
+  grid-auto-flow: dense;
+  gap: var(--gallery-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.image-gallery__item {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.image-gallery__item--tall,
+.image-gallery__item--large {
+  grid-row: span 2;
+}
+
+.image-gallery__item--wide,
+.image-gallery__item--large {
+  grid-column: span 2;
+}
+
+.image-gallery__media {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-media);
+  background: rgba(var(--color-foreground-rgb), 0.04);
+  color: inherit;
+}
+
+.image-gallery__image,
+.image-gallery__placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-gallery__placeholder {
+  fill: rgba(var(--color-foreground-rgb), 0.28);
+}
+
+.image-gallery__image {
+  transition: transform var(--duration-default) var(--ease-out);
+}
+
+.image-gallery__media--link:hover .image-gallery__image {
+  transform: scale(1.03);
+}
+
+.image-gallery__media--link:focus-visible {
+  outline-offset: -0.25rem;
+}
+
+.image-gallery__caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.5rem 0.75rem;
+  background: rgba(var(--color-background-rgb), 0.88);
+  color: var(--color-foreground);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 750px) {
+  .image-gallery {
+    --gallery-current-columns: var(--gallery-columns, 4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-gallery__image {
+    transition: none;
+  }
+
+  .image-gallery__media--link:hover .image-gallery__image {
+    transform: none;
+  }
+}

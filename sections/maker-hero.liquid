@@ -1,0 +1,119 @@
+{{ 'section-maker-hero.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--maker-hero">
+  <div class="page-width">
+    <div class="maker-hero">
+      <div class="maker-hero__copy">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="maker-hero__eyebrow signature">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        <h1 class="maker-hero__heading">{{ section.settings.heading }}</h1>
+        {%- if section.settings.text != blank -%}
+          <div class="maker-hero__text rte">{{ section.settings.text }}</div>
+        {%- endif -%}
+        <div class="cluster maker-hero__actions">
+          {%- if section.settings.button_label != blank -%}
+            <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" class="button">{{ section.settings.button_label }}</a>
+          {%- endif -%}
+          {%- if section.settings.button_2_label != blank -%}
+            <a href="{{ section.settings.button_2_link | default: routes.root_url }}" class="button button--secondary">{{ section.settings.button_2_label }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="maker-hero__prints" aria-hidden="false">
+        <figure class="maker-hero__print maker-hero__print--main">
+          {%- render 'image', image: section.settings.image, ratio: 'portrait', sizes: '(min-width: 990px) 34vw, 80vw', loading: 'eager', placeholder: 'lifestyle-1' -%}
+          {%- if section.settings.caption != blank -%}
+            <figcaption class="maker-hero__caption signature">{{ section.settings.caption }}</figcaption>
+          {%- endif -%}
+        </figure>
+        <figure class="maker-hero__print maker-hero__print--small">
+          {%- render 'image', image: section.settings.image_2, ratio: 'square', sizes: '(min-width: 990px) 16vw, 40vw', loading: 'eager', placeholder: 'product-1' -%}
+        </figure>
+        <figure class="maker-hero__print maker-hero__print--tiny">
+          {%- render 'image', image: section.settings.image_3, ratio: 'square', sizes: '(min-width: 990px) 12vw, 30vw', loading: 'eager', placeholder: 'product-2' -%}
+        </figure>
+      </div>
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="maker-hero__cats" role="list">
+        {%- for block in section.blocks -%}
+          {%- assign cat = block.settings.collection -%}
+          {%- assign cat_label = block.settings.label | default: cat.title -%}
+          {%- assign cat_image = block.settings.image | default: cat.image -%}
+          <li {{ block.shopify_attributes }}>
+            <a href="{{ cat.url | default: routes.all_products_collection_url }}" class="maker-hero__cat">
+              <span class="maker-hero__cat-media">
+                {%- render 'image', image: cat_image, ratio: 'square', sizes: '112px', placeholder: 'collection-1' -%}
+              </span>
+              <span class="maker-hero__cat-label">{{ cat_label | default: 'Category' }}</span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Maker hero",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Handwritten line", "default": "Small batches, real hands" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Things made slowly by people you can meet" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Ceramics, textiles and prints from the studios where they are made. Every piece comes with its maker's name on it.</p>" },
+    { "type": "text", "id": "button_label", "label": "Primary button label", "default": "Shop the makers' pieces" },
+    { "type": "url", "id": "button_link", "label": "Primary button link" },
+    { "type": "text", "id": "button_2_label", "label": "Secondary button label", "default": "Meet the makers" },
+    { "type": "url", "id": "button_2_link", "label": "Secondary button link" },
+    { "type": "header", "content": "Prints" },
+    { "type": "image_picker", "id": "image", "label": "Main image" },
+    { "type": "text", "id": "caption", "label": "Main image caption", "default": "fresh from the kiln" },
+    { "type": "image_picker", "id": "image_2", "label": "Second image" },
+    { "type": "image_picker", "id": "image_3", "label": "Third image" },
+    { "type": "header", "content": "Section" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "limit": 8,
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Label", "info": "Defaults to the collection title." },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Defaults to the collection image." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Maker hero",
+      "blocks": [
+        { "type": "category" },
+        { "type": "category" },
+        { "type": "category" },
+        { "type": "category" },
+        { "type": "category" }
+      ]
+    }
+  ]
+}
+{% endschema %}

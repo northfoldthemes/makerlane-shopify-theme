@@ -1,0 +1,70 @@
+{%- comment -%}
+  Numbered pagination.
+
+  Params:
+    paginate  the paginate object from a {% paginate %} block
+    anchor    optional element id to append to links (e.g. 'ProductGrid')
+
+  Usage:
+    {% render 'pagination', paginate: paginate %}
+{%- endcomment -%}
+{%- if paginate.pages > 1 -%}
+  {{ 'component-pagination.css' | asset_url | stylesheet_tag }}
+  {%- assign hash = '' -%}
+  {%- if anchor != blank -%}
+    {%- assign hash = '#' | append: anchor -%}
+  {%- endif -%}
+  <nav class="pagination" aria-label="{{ 'pagination.label' | t }}">
+    <ul class="pagination__list" role="list">
+      {%- if paginate.previous -%}
+        <li>
+          <a
+            href="{{ paginate.previous.url }}{{ hash }}"
+            class="pagination__item pagination__item--arrow"
+            rel="prev"
+            aria-label="{{ 'pagination.previous' | t }}"
+          >
+            {% render 'icon', name: 'chevron-left' %}
+          </a>
+        </li>
+      {%- endif -%}
+
+      {%- for part in paginate.parts -%}
+        <li>
+          {%- if part.is_link -%}
+            <a
+              href="{{ part.url }}{{ hash }}"
+              class="pagination__item"
+              aria-label="{{ 'pagination.page' | t: number: part.title }}"
+            >
+              {{- part.title -}}
+            </a>
+          {%- elsif part.title == paginate.current_page -%}
+            <span
+              class="pagination__item pagination__item--current"
+              aria-current="page"
+              aria-label="{{ 'pagination.current_page' | t: number: part.title }}"
+            >
+              {{- part.title -}}
+            </span>
+          {%- else -%}
+            <span class="pagination__item pagination__item--gap" aria-hidden="true">{{ part.title }}</span>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+
+      {%- if paginate.next -%}
+        <li>
+          <a
+            href="{{ paginate.next.url }}{{ hash }}"
+            class="pagination__item pagination__item--arrow"
+            rel="next"
+            aria-label="{{ 'pagination.next' | t }}"
+          >
+            {% render 'icon', name: 'chevron-right' %}
+          </a>
+        </li>
+      {%- endif -%}
+    </ul>
+  </nav>
+{%- endif -%}

@@ -1,0 +1,415 @@
+{{ 'section-main-article.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign image_ratio = section.settings.image_ratio
+  assign new_window = 'blogs.article.opens_new_window' | t
+  assign previous_article = blog.previous_article
+  assign next_article = blog.next_article
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--main-article">
+  <article class="main-article">
+    <header class="main-article__header page-width page-width--narrow">
+      <p class="main-article__blog uppercase-label">
+        <a href="{{ blog.url }}">{{ blog.title | escape }}</a>
+      </p>
+
+      <h1 class="main-article__title h1">{{ article.title | escape }}</h1>
+
+      {%- if section.settings.show_date or section.settings.show_author -%}
+        <p class="main-article__meta text-muted">
+          {%- if section.settings.show_date -%}
+            <span class="main-article__date">{{ article.published_at | time_tag: format: 'date' }}</span>
+          {%- endif -%}
+          {%- if section.settings.show_author and article.author != blank -%}
+            <span class="main-article__author">{{ 'blogs.article.by_author' | t: author: article.author }}</span>
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+    </header>
+
+    {%- if section.settings.show_image and article.image -%}
+      <div class="main-article__figure page-width">
+        <div
+          class="main-article__media media{% unless image_ratio == 'natural' %} media--{{ image_ratio }}{% endunless %}"
+          {% if image_ratio == 'natural' %}
+            style="--ratio: {{ article.image.aspect_ratio | default: 1.5 }};"
+          {% endif %}
+        >
+          {{
+            article.image
+            | image_url: width: 2400
+            | image_tag:
+              widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400',
+              sizes: '(min-width: 1400px) 1320px, 100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              class: 'main-article__image'
+          }}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="main-article__body page-width page-width--narrow">
+      <div class="main-article__content rte">{{ article.content }}</div>
+
+      {%- if section.settings.show_tags and article.tags.size > 0 -%}
+        <div class="main-article__tags">
+          <span class="main-article__tags-label uppercase-label text-muted">{{ 'blogs.article.tags_label' | t }}</span>
+          <ul class="main-article__tag-list" role="list">
+            {%- for tag in article.tags -%}
+              <li>
+                <a class="main-article__tag" href="{{ blog.url }}/tagged/{{ tag | handle }}">{{ tag | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_share -%}
+        {%- liquid
+          assign share_url = shop.url | append: article.url | url_encode
+          assign share_text = article.title | url_encode
+          assign pinterest_url = 'https://www.pinterest.com/pin/create/button/?url=' | append: share_url | append: '&description=' | append: share_text
+          if article.image
+            assign pin_media = article.image | image_url: width: 1200 | prepend: 'https:' | url_encode
+            assign pinterest_url = pinterest_url | append: '&media=' | append: pin_media
+          endif
+        -%}
+        <div class="main-article__share">
+          <span class="main-article__share-label uppercase-label text-muted" id="ShareLabel-{{ section.id }}">
+            {{- 'blogs.article.share_label' | t -}}
+          </span>
+          <ul class="main-article__share-list" role="list" aria-labelledby="ShareLabel-{{ section.id }}">
+            <li>
+              <a
+                class="main-article__share-link"
+                href="https://x.com/intent/post?url={{ share_url }}&amp;text={{ share_text }}"
+                target="_blank"
+                rel="noopener"
+                aria-label="{{ 'blogs.article.share_on_x' | t }} ({{ new_window }})"
+              >
+                {%- render 'icon', name: 'x' -%}
+              </a>
+            </li>
+            <li>
+              <a
+                class="main-article__share-link"
+                href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}"
+                target="_blank"
+                rel="noopener"
+                aria-label="{{ 'blogs.article.share_on_facebook' | t }} ({{ new_window }})"
+              >
+                {%- render 'icon', name: 'facebook' -%}
+              </a>
+            </li>
+            <li>
+              <a
+                class="main-article__share-link"
+                href="{{ pinterest_url }}"
+                target="_blank"
+                rel="noopener"
+                aria-label="{{ 'blogs.article.share_on_pinterest' | t }} ({{ new_window }})"
+              >
+                {%- render 'icon', name: 'pinterest' -%}
+              </a>
+            </li>
+          </ul>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_nav -%}
+        <nav class="main-article__nav" aria-label="{{ 'blogs.article.navigation_label' | t }}">
+          {%- if previous_article -%}
+            <a class="main-article__nav-link main-article__nav-link--previous" href="{{ previous_article.url }}" rel="prev">
+              <span class="main-article__nav-label uppercase-label text-muted">
+                {%- render 'icon', name: 'chevron-left' -%}
+                {{ 'blogs.article.previous' | t }}
+              </span>
+              <span class="main-article__nav-title">{{ previous_article.title | escape }}</span>
+            </a>
+          {%- endif -%}
+          {%- if next_article -%}
+            <a class="main-article__nav-link main-article__nav-link--next" href="{{ next_article.url }}" rel="next">
+              <span class="main-article__nav-label uppercase-label text-muted">
+                {{ 'blogs.article.next' | t }}
+                {%- render 'icon', name: 'chevron-right' -%}
+              </span>
+              <span class="main-article__nav-title">{{ next_article.title | escape }}</span>
+            </a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+
+      <p class="main-article__back">
+        <a class="button button--link" href="{{ blog.url }}">
+          {%- render 'icon', name: 'chevron-left' -%}
+          {{ 'blogs.article.back_to_blog' | t: title: blog.title }}
+        </a>
+      </p>
+
+      {%- if blog.comments_enabled? -%}
+        <section class="main-article__comments" id="comments" aria-labelledby="CommentsHeading-{{ section.id }}">
+          {%- if article.comments_count > 0 -%}
+            <h2 class="main-article__comments-heading h3" id="CommentsHeading-{{ section.id }}">
+              {{- 'blogs.comments.heading' | t: count: article.comments_count -}}
+            </h2>
+
+            {%- paginate article.comments by 10 -%}
+              <ul class="main-article__comment-list" role="list">
+                {%- for comment in article.comments -%}
+                  <li class="main-article__comment" id="comment-{{ comment.id }}">
+                    <div class="main-article__comment-content rte">{{ comment.content }}</div>
+                    <p class="main-article__comment-meta text-sm text-muted">
+                      <span class="main-article__comment-author">{{ comment.author }}</span>
+                      <span class="main-article__comment-date">{{ comment.created_at | time_tag: format: 'date' }}</span>
+                    </p>
+                  </li>
+                {%- endfor -%}
+              </ul>
+
+              {%- render 'pagination', paginate: paginate, anchor: 'comments' -%}
+            {%- endpaginate -%}
+          {%- endif -%}
+
+          {%- form 'new_comment', article, class: 'main-article__comment-form' -%}
+            {%- assign comment_form_id = 'CommentForm-' | append: section.id -%}
+
+            <h2
+              class="main-article__comment-form-heading h3"
+              {% if article.comments_count == 0 %}
+                id="CommentsHeading-{{ section.id }}"
+              {% endif %}
+            >
+              {{- 'blogs.comments.form_heading' | t -}}
+            </h2>
+
+            {%- if form.posted_successfully? -%}
+              <div class="main-article__notice main-article__notice--success" role="status" tabindex="-1" autofocus data-form-status>
+                {%- render 'icon', name: 'check' -%}
+                <p>
+                  {%- if blog.moderated? -%}
+                    {{ 'blogs.comments.success_moderated' | t }}
+                  {%- else -%}
+                    {{ 'blogs.comments.success' | t }}
+                  {%- endif -%}
+                </p>
+              </div>
+            {%- elsif form.errors -%}
+              <div class="main-article__notice main-article__notice--error" role="alert" tabindex="-1" autofocus data-form-status>
+                <p class="main-article__notice-title">{{ 'blogs.comments.error_heading' | t }}</p>
+                <ul class="main-article__error-list">
+                  {%- for field in form.errors -%}
+                    <li>
+                      {%- if field == 'form' -%}
+                        {{ form.errors.messages[field] }}
+                      {%- else -%}
+                        <a href="#{{ comment_form_id }}-{{ field }}">
+                          {{- form.errors.translated_fields[field] | capitalize }}
+                          {{ form.errors.messages[field] -}}
+                        </a>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+            <div class="main-article__comment-row">
+              <div class="field main-article__comment-field">
+                <label class="field__label" for="{{ comment_form_id }}-author">
+                  {{- 'blogs.comments.name' | t }}
+                  <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  class="field__input"
+                  type="text"
+                  id="{{ comment_form_id }}-author"
+                  name="comment[author]"
+                  autocomplete="name"
+                  required
+                  aria-required="true"
+                  value="{{ form.author }}"
+                  {%- if form.errors contains 'author' %}
+                    aria-invalid="true"
+                    aria-describedby="{{ comment_form_id }}-author-error"
+                  {%- endif -%}
+                >
+                {%- if form.errors contains 'author' -%}
+                  <p class="main-article__field-error text-sm" id="{{ comment_form_id }}-author-error">
+                    {{- form.errors.translated_fields.author | capitalize }}
+                    {{ form.errors.messages.author -}}
+                  </p>
+                {%- endif -%}
+              </div>
+
+              <div class="field main-article__comment-field">
+                <label class="field__label" for="{{ comment_form_id }}-email">
+                  {{- 'blogs.comments.email' | t }}
+                  <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  class="field__input"
+                  type="email"
+                  id="{{ comment_form_id }}-email"
+                  name="comment[email]"
+                  autocomplete="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  required
+                  aria-required="true"
+                  value="{{ form.email }}"
+                  {%- if form.errors contains 'email' %}
+                    aria-invalid="true"
+                    aria-describedby="{{ comment_form_id }}-email-error"
+                  {%- endif -%}
+                >
+                {%- if form.errors contains 'email' -%}
+                  <p class="main-article__field-error text-sm" id="{{ comment_form_id }}-email-error">
+                    {{- form.errors.translated_fields.email | capitalize }}
+                    {{ form.errors.messages.email -}}
+                  </p>
+                {%- endif -%}
+              </div>
+            </div>
+
+            <div class="field main-article__comment-field">
+              <label class="field__label" for="{{ comment_form_id }}-body">
+                {{- 'blogs.comments.message' | t }}
+                <span aria-hidden="true">*</span>
+              </label>
+              <textarea
+                class="field__input main-article__comment-textarea"
+                id="{{ comment_form_id }}-body"
+                name="comment[body]"
+                rows="5"
+                required
+                aria-required="true"
+                {%- if form.errors contains 'body' %}
+                  aria-invalid="true"
+                  aria-describedby="{{ comment_form_id }}-body-error"
+                {%- endif -%}
+              >
+                {{- form.body -}}
+              </textarea>
+              {%- if form.errors contains 'body' -%}
+                <p class="main-article__field-error text-sm" id="{{ comment_form_id }}-body-error">
+                  {{- form.errors.translated_fields.body | capitalize }}
+                  {{ form.errors.messages.body -}}
+                </p>
+              {%- endif -%}
+            </div>
+
+            {%- if blog.moderated? -%}
+              <p class="main-article__moderated-note text-sm text-muted">{{ 'blogs.comments.moderated_note' | t }}</p>
+            {%- endif -%}
+
+            <div class="main-article__comment-actions">
+              <button type="submit" class="button">{{ 'blogs.comments.submit' | t }}</button>
+            </div>
+          {%- endform -%}
+        </section>
+      {%- endif -%}
+    </div>
+  </article>
+</div>
+
+<script type="application/ld+json">
+  {{ article | structured_data }}
+</script>
+
+{% schema %}
+{
+  "name": "Blog post",
+  "tag": "section",
+  "class": "shopify-section--main-article",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show featured image",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Featured image ratio",
+      "options": [
+        { "value": "natural", "label": "Original" },
+        { "value": "wide", "label": "Wide (16:9)" },
+        { "value": "landscape", "label": "Landscape (4:3)" }
+      ],
+      "default": "wide"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share",
+      "label": "Show share links",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_nav",
+      "label": "Show previous and next post links",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

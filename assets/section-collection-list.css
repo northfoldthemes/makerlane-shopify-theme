@@ -1,0 +1,8 @@
+/* Collection list */
+.collection-list__item {
+  min-width: 0;
+}
+
+.collection-list__item .collection-card {
+  height: 100%;
+}

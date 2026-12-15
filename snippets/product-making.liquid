@@ -1,0 +1,45 @@
+{%- comment -%}
+  Bench notes: materials, size, care and process steps.
+  Params: product, block. Reads custom.materials, custom.dimensions, custom.care, custom.process
+  (process: one step per line); falls back to block settings.
+{%- endcomment -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- liquid
+  assign materials = product.metafields.custom.materials.value | default: block.settings.materials
+  assign dimensions = product.metafields.custom.dimensions.value | default: block.settings.dimensions
+  assign care = product.metafields.custom.care.value | default: block.settings.care
+  assign process = product.metafields.custom.process.value | default: block.settings.process
+  assign steps = blank
+  if process != blank
+    assign steps = process | strip | split: nl
+  endif
+-%}
+{%- if materials != blank or dimensions != blank or care != blank or steps != blank -%}
+  <div class="making product__block" {{ block.shopify_attributes }}>
+    <h2 class="making__title">{{ block.settings.heading | default: 'On the bench' }}</h2>
+    {%- if materials != blank or dimensions != blank or care != blank -%}
+      <dl class="making__list">
+        {%- if materials != blank -%}
+          <div class="making__row"><dt>{{ 'products.maker.materials' | t }}</dt><dd>{{ materials }}</dd></div>
+        {%- endif -%}
+        {%- if dimensions != blank -%}
+          <div class="making__row"><dt>{{ 'products.maker.size' | t }}</dt><dd>{{ dimensions }}</dd></div>
+        {%- endif -%}
+        {%- if care != blank -%}
+          <div class="making__row"><dt>{{ 'products.maker.care' | t }}</dt><dd>{{ care }}</dd></div>
+        {%- endif -%}
+      </dl>
+    {%- endif -%}
+    {%- if steps != blank and block.settings.show_process -%}
+      <p class="making__subtitle">{{ 'products.maker.how_made' | t }}</p>
+      <ol class="making__steps">
+        {%- for step in steps -%}
+          {%- if step != blank -%}
+            <li>{{ step }}</li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ol>
+    {%- endif -%}
+  </div>
+{%- endif -%}

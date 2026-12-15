@@ -1,0 +1,235 @@
+{{ 'section-main-blog.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign columns = section.settings.columns
+  case columns
+    when 2
+      assign card_sizes = '(min-width: 750px) 50vw, 100vw'
+    when 4
+      assign card_sizes = '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 100vw'
+    else
+      assign card_sizes = '(min-width: 750px) 33vw, 100vw'
+  endcase
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--main-blog">
+  <div class="page-width">
+    <header class="main-blog__header{% if section.settings.center_header %} main-blog__header--center{% endif %}">
+      <h1 class="main-blog__title h1">{{ blog.title | escape }}</h1>
+
+      {%- if section.settings.show_tags and blog.all_tags.size > 0 -%}
+        <nav class="main-blog__filter" aria-label="{{ 'blogs.filter.label' | t }}">
+          <ul class="main-blog__tags" role="list">
+            <li>
+              <a
+                class="main-blog__tag{% if current_tags == blank %} main-blog__tag--active{% endif %}"
+                href="{{ blog.url }}"
+                {% if current_tags == blank %}
+                  aria-current="page"
+                {% endif %}
+              >
+                {{- 'blogs.filter.all' | t -}}
+              </a>
+            </li>
+            {%- for tag in blog.all_tags -%}
+              <li>
+                <a
+                  class="main-blog__tag{% if current_tags contains tag %} main-blog__tag--active{% endif %}"
+                  href="{{ blog.url }}/tagged/{{ tag | handle }}"
+                  {% if current_tags contains tag %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  {{- tag | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    </header>
+
+    {%- paginate blog.articles by section.settings.posts_per_page -%}
+      {%- if blog.articles.size > 0 -%}
+        <div class="main-blog__grid grid grid--{{ columns }} grid--mobile-1">
+          {%- for article in blog.articles -%}
+            {%- if section.settings.feature_first and forloop.first and paginate.current_page == 1 -%}
+              <article class="main-blog__featured">
+                <a class="main-blog__featured-media" href="{{ article.url }}" tabindex="-1" aria-hidden="true">
+                  {%- render 'image',
+                    image: article.image,
+                    sizes: '(min-width: 990px) 60vw, 100vw',
+                    ratio: 'landscape',
+                    loading: 'eager',
+                    alt: '',
+                    placeholder: 'lifestyle-1'
+                  -%}
+                </a>
+                <div class="main-blog__featured-content stack">
+                  {%- if section.settings.show_date -%}
+                    <p class="main-blog__featured-meta uppercase-label text-muted">
+                      {{- article.published_at | time_tag: format: 'date' -}}
+                    </p>
+                  {%- endif -%}
+                  <h2 class="main-blog__featured-title h2">
+                    <a href="{{ article.url }}">{{ article.title | escape }}</a>
+                  </h2>
+                  {%- if section.settings.show_excerpt -%}
+                    <p class="main-blog__featured-excerpt text-muted">
+                      {{- article.excerpt_or_content | strip_html | truncatewords: 40 -}}
+                    </p>
+                  {%- endif -%}
+                  <div>
+                    <a class="button button--secondary" href="{{ article.url }}">
+                      {{- 'blogs.blog.read_more' | t -}}
+                      <span class="visually-hidden">: {{ article.title | escape }}</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            {%- else -%}
+              <div class="main-blog__item">
+                {%- render 'article-card',
+                  article: article,
+                  image_ratio: section.settings.image_ratio,
+                  show_date: section.settings.show_date,
+                  show_excerpt: section.settings.show_excerpt,
+                  sizes: card_sizes
+                -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- render 'pagination', paginate: paginate -%}
+      {%- else -%}
+        <div class="main-blog__empty">
+          <p class="h4">
+            {%- if current_tags != blank -%}
+              {{ 'blogs.blog.empty_tag' | t }}
+            {%- else -%}
+              {{ 'blogs.blog.empty' | t }}
+            {%- endif -%}
+          </p>
+          {%- if current_tags != blank -%}
+            <a class="button button--secondary" href="{{ blog.url }}">{{ 'blogs.blog.view_all' | t }}</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "tag": "section",
+  "class": "shopify-section--main-blog",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "center_header",
+      "label": "Center title and tags",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tag filter",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Post grid"
+    },
+    {
+      "type": "range",
+      "id": "posts_per_page",
+      "label": "Posts per page",
+      "min": 2,
+      "max": 24,
+      "step": 2,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "feature_first",
+      "label": "Feature the latest post",
+      "info": "Shows the newest post in a large layout on the first page.",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "landscape", "label": "Landscape (4:3)" },
+        { "value": "wide", "label": "Wide (16:9)" },
+        { "value": "square", "label": "Square (1:1)" },
+        { "value": "portrait", "label": "Portrait (4:5)" }
+      ],
+      "default": "landscape"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,87 @@
+{{ 'section-process-strip.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--process-strip">
+  <div class="page-width">
+    {%- render 'section-header', heading: section.settings.heading, subheading: section.settings.subheading, heading_tag: 'h2', heading_class: 'h2' -%}
+    {%- if section.blocks.size > 0 -%}
+      <ol class="process" style="--steps: {{ section.blocks.size }}">
+        {%- for block in section.blocks -%}
+          <li class="process__step" {{ block.shopify_attributes }}>
+            <span class="process__number signature" aria-hidden="true">{{ forloop.index }}</span>
+            {%- if block.settings.image != blank -%}
+              <span class="process__media">{%- render 'image', image: block.settings.image, ratio: 'square', sizes: '(min-width: 990px) 22vw, 60vw' -%}</span>
+            {%- endif -%}
+            <h3 class="process__title">{{ block.settings.title | default: 'Step' }}</h3>
+            {%- if block.settings.text != blank -%}
+              <p class="process__text text-muted">{{ block.settings.text }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ol>
+    {%- else -%}
+      <p class="text-muted">{{ 'sections.process_strip.empty' | t }}</p>
+    {%- endif -%}
+    {%- if section.settings.lead_note != blank -%}
+      <p class="process__note">
+        <span class="chip">{{ 'sections.process_strip.lead_label' | t }}</span>
+        {{ section.settings.lead_note }}
+        {%- if section.settings.link_label != blank %}
+          <a href="{{ section.settings.link_url | default: routes.root_url }}">{{ section.settings.link_label }}</a>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Making process",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How a piece gets made" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "From first sketch to your doorstep." },
+    { "type": "text", "id": "lead_note", "label": "Lead time note", "info": "Only type what is true for your studio. Leave empty to hide.", "default": "Made-to-order pieces are started after you buy. The lead time is shown on each product page." },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Ask about a custom order" },
+    { "type": "url", "id": "link_url", "label": "Link" },
+    { "type": "header", "content": "Section" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "limit": 6,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Sketch" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Describe what happens at this stage of making." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Making process",
+      "blocks": [
+        { "type": "step", "settings": { "title": "Design", "text": "Each shape starts as a sketch and a test piece." } },
+        { "type": "step", "settings": { "title": "Make", "text": "Formed by hand in the studio, one at a time." } },
+        { "type": "step", "settings": { "title": "Finish", "text": "Glazed, dyed or stitched, then checked by the maker." } },
+        { "type": "step", "settings": { "title": "Pack and post", "text": "Wrapped in paper and sent with the maker's note." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

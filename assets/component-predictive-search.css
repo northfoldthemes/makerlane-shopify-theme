@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Predictive search results
+   ========================================================================== */
+.predictive-search {
+  display: block;
+}
+
+.predictive-search.is-loading .search-form {
+  border-bottom-color: var(--color-muted);
+}
+
+.predictive-search__results {
+  max-height: min(34rem, calc(100vh - 8rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 1.25rem 0.5rem;
+}
+
+.predictive-search__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media screen and (min-width: 750px) {
+  .predictive-search__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: 3rem;
+  }
+
+  .predictive-search__group--products {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .predictive-search__footer {
+    grid-column: 1 / -1;
+  }
+}
+
+.predictive-search__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.predictive-search__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.predictive-search__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.5rem;
+  margin-inline: -0.5rem;
+  border-radius: calc(var(--radius-card) / 2);
+  text-decoration: none;
+}
+
+.predictive-search__item:hover,
+.predictive-search__item.is-active,
+.predictive-search__item[aria-selected='true'] {
+  background: rgba(var(--color-foreground-rgb), 0.06);
+}
+
+.predictive-search__item mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--font-body-weight-bold);
+}
+
+.predictive-search__image {
+  flex: none;
+  width: 3.5rem;
+  border-radius: calc(var(--radius-media) / 2);
+}
+
+.predictive-search__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.predictive-search__title {
+  line-height: 1.35;
+}
+
+.predictive-search__footer {
+  border-top: var(--border-width) solid var(--color-border);
+  padding-top: 0.5rem;
+}
+
+.predictive-search__view-all {
+  justify-content: space-between;
+  font-weight: var(--font-body-weight-bold);
+}

@@ -1,0 +1,148 @@
+{{ 'section-newsletter.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign heading_tag = section.settings.heading_tag | default: 'h2'
+  assign form_id = 'NewsletterForm-' | append: section.id
+  assign input_id = 'NewsletterEmail-' | append: section.id
+  assign error_id = 'NewsletterError-' | append: section.id
+  assign button_label = section.settings.button_label
+  if button_label == blank
+    assign button_label = 'sections.newsletter.submit' | t
+  endif
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--newsletter">
+  <div class="page-width">
+    <div class="newsletter newsletter--{{ section.settings.alignment }}{% if section.settings.boxed %} newsletter--boxed{% endif %}" data-reveal>
+      <div class="newsletter__intro">
+        {%- if section.settings.heading != blank -%}
+          <{{ heading_tag }} class="newsletter__heading h2">{{ section.settings.heading }}</{{ heading_tag }}>
+        {%- endif -%}
+        {%- if section.settings.text != blank -%}
+          <div class="newsletter__text rte text-muted">{{ section.settings.text }}</div>
+        {%- endif -%}
+      </div>
+
+      {%- form 'customer', id: form_id, class: 'newsletter__form' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+
+        {%- if form.posted_successfully? -%}
+          <p class="newsletter__message newsletter__message--success" role="status" tabindex="-1" autofocus>
+            {% render 'icon', name: 'check' %}
+            <span>{{ 'sections.newsletter.success' | t }}</span>
+          </p>
+        {%- else -%}
+          <label class="newsletter__label field__label" for="{{ input_id }}">
+            {{- 'sections.newsletter.email_label' | t -}}
+          </label>
+          <div class="newsletter__row">
+            <input
+              class="newsletter__input field__input"
+              type="email"
+              id="{{ input_id }}"
+              name="contact[email]"
+              value="{{ form.email | default: customer.email }}"
+              placeholder="{{ 'sections.newsletter.email_placeholder' | t }}"
+              autocomplete="email"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              required
+              aria-required="true"
+              {% if form.errors %}
+                aria-invalid="true"
+                aria-describedby="{{ error_id }}"
+                autofocus
+              {% endif %}
+            >
+            <button type="submit" class="newsletter__button button">
+              {{- button_label -}}
+            </button>
+          </div>
+          {%- if form.errors -%}
+            <p class="newsletter__message newsletter__message--error" id="{{ error_id }}" role="alert">
+              {{- form.errors.translated_fields.email | capitalize }}
+              {{ form.errors.messages.email -}}
+            </p>
+          {%- endif -%}
+          {%- if section.settings.disclaimer != blank -%}
+            <div class="newsletter__disclaimer rte text-sm text-muted">{{ section.settings.disclaimer }}</div>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Email signup",
+  "tag": "section",
+  "class": "shopify-section--newsletter",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Subscribe to our emails" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Body text",
+      "default": "<p>Be the first to know about new collections and special offers.</p>"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Subscribe" },
+    {
+      "type": "richtext",
+      "id": "disclaimer",
+      "label": "Disclaimer",
+      "info": "Use this to link to your privacy policy."
+    },
+    {
+      "type": "paragraph",
+      "content": "Signups create customer profiles tagged \"newsletter\" with marketing consent."
+    },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Content alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "split", "label": "Text left, form right" }
+      ],
+      "default": "center"
+    },
+    { "type": "checkbox", "id": "boxed", "label": "Show a border around the content", "default": false },
+    { "type": "header", "content": "Section layout" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "presets": [
+    {
+      "name": "Email signup"
+    }
+  ]
+}
+{% endschema %}

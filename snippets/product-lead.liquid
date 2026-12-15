@@ -1,0 +1,26 @@
+{%- comment -%}
+  Made-to-order lead time and batch note.
+  Params: product, block. Reads metafields custom.lead_time and custom.batch_size, falls back to block settings.
+{%- endcomment -%}
+{%- liquid
+  assign lead = product.metafields.custom.lead_time.value | default: block.settings.lead_time
+  assign batch = product.metafields.custom.batch_size.value | default: block.settings.batch_note
+-%}
+{%- if lead != blank or batch != blank -%}
+  <div class="maker-lead" {{ block.shopify_attributes }}>
+    <span class="maker-lead__icon">{% render 'icon', name: 'clock' %}</span>
+    <div class="maker-lead__body">
+      {%- if lead != blank -%}
+        <p class="maker-lead__time">{{ 'products.maker.made_for_you' | t: time: lead }}</p>
+      {%- endif -%}
+      {%- if batch != blank -%}
+        <p class="maker-lead__batch text-sm text-muted">{{ batch }}</p>
+      {%- endif -%}
+      {%- if block.settings.custom_link_label != blank -%}
+        <a href="{{ block.settings.custom_link | default: pages.contact.url | default: routes.root_url }}" class="maker-lead__link">
+          {{- block.settings.custom_link_label -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}

@@ -1,0 +1,47 @@
+/* Materials: swatches with notes */
+.materials {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2rem;
+}
+
+.material {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.material__swatch {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--sample, #ccc);
+  border: 3px solid var(--color-background);
+  box-shadow: 0 0 0 2px var(--color-foreground);
+}
+
+.material__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.material__name {
+  font-family: var(--font-heading-family);
+  font-size: 1.1875rem;
+}
+
+@media screen and (min-width: 750px) {
+  .materials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .materials {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

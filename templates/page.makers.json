@@ -1,0 +1,142 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {}
+    },
+    "makers": {
+      "type": "maker-rail",
+      "blocks": {
+        "m1": {
+          "type": "maker",
+          "settings": {
+            "name": "Marren Clay",
+            "craft": "Stoneware potter",
+            "location": "Whitby",
+            "years": "Making since 2011",
+            "note": "Throws every piece on a kick wheel and fires in small batches.",
+            "link": "/collections/ceramics"
+          }
+        },
+        "m2": {
+          "type": "maker",
+          "settings": {
+            "name": "Tove and Thread",
+            "craft": "Linen and block print",
+            "location": "Aarhus",
+            "years": "Making since 2016",
+            "note": "Stitches and prints homewares in a converted chapel.",
+            "link": "/collections/textiles"
+          }
+        },
+        "m3": {
+          "type": "maker",
+          "settings": {
+            "name": "Oakhand Workshop",
+            "craft": "Turner and joiner",
+            "location": "Hereford",
+            "years": "Making since 2009",
+            "note": "Spoons, boards and stools from local ash, oak and cherry.",
+            "link": "/collections/wood-home"
+          }
+        },
+        "m4": {
+          "type": "maker",
+          "settings": {
+            "name": "Sorrel Dyeworks",
+            "craft": "Natural dyer",
+            "location": "Bristol",
+            "years": "Making since 2018",
+            "note": "Indigo, madder and weld in rain-fed vats.",
+            "link": "/collections/textiles"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4"
+      ],
+      "settings": {
+        "heading": "Meet the makers",
+        "subheading": "The hands behind every piece in the shop.",
+        "link_label": "All makers",
+        "link_url": "/pages/makers",
+        "color_scheme": "scheme-1",
+        "padding_top": 64,
+        "padding_bottom": 72
+      }
+    },
+    "process": {
+      "type": "process-strip",
+      "blocks": {
+        "s1": {
+          "type": "step",
+          "settings": {
+            "title": "Design",
+            "text": "Each shape starts as a sketch and a test piece."
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "title": "Make",
+            "text": "Formed by hand in the studio, one at a time."
+          }
+        },
+        "s3": {
+          "type": "step",
+          "settings": {
+            "title": "Finish",
+            "text": "Glazed, dyed or stitched, then checked by the maker."
+          }
+        },
+        "s4": {
+          "type": "step",
+          "settings": {
+            "title": "Pack and post",
+            "text": "Wrapped in paper and sent with the maker's note."
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "settings": {
+        "heading": "How a piece gets made",
+        "subheading": "From first sketch to your doorstep.",
+        "lead_note": "Made-to-order pieces are started after you buy. The lead time is shown on each product page.",
+        "link_label": "Ask about a custom order",
+        "link_url": "/pages/contact",
+        "color_scheme": "scheme-2",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "letter": {
+      "type": "maker-note",
+      "settings": {
+        "image_position": "left",
+        "kicker": "a note from the studio",
+        "heading": "Why every piece carries a name",
+        "text": "<p>We started this shop so the people who make things could sell them directly, without losing the story on the way. Every piece is made by the person named on its page, in small runs or just for you.</p><p>If you want something that is not listed, write to us and we will pass your idea to the right pair of hands.</p>",
+        "signature": "with thanks, the studio",
+        "button_label": "Ask about a custom piece",
+        "button_link": "/pages/contact",
+        "color_scheme": "scheme-3",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    }
+  },
+  "order": [
+    "main",
+    "makers",
+    "process",
+    "letter"
+  ]
+}

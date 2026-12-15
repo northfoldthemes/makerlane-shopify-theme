@@ -1,0 +1,92 @@
+{{ 'section-maker-rail.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--maker-rail">
+  <div class="page-width">
+    {%- render 'section-header',
+      heading: section.settings.heading,
+      subheading: section.settings.subheading,
+      link_url: section.settings.link_url,
+      link_label: section.settings.link_label,
+      heading_tag: 'h2',
+      heading_class: 'h2'
+    -%}
+    {%- if section.blocks.size > 0 -%}
+      <ul class="maker-rail scroll-snap" role="list">
+        {%- for block in section.blocks -%}
+          <li class="maker-rail__item scroll-snap__item" {{ block.shopify_attributes }}>
+            <article class="maker-tag">
+              <div class="maker-tag__portrait">
+                {%- render 'image', image: block.settings.portrait, ratio: 'square', sizes: '(min-width: 990px) 20vw, 60vw', placeholder: 'lifestyle-1' -%}
+              </div>
+              <p class="maker-tag__name signature">{{ block.settings.name | default: 'Maker name' }}</p>
+              <p class="maker-tag__craft">{{ block.settings.craft }}</p>
+              {%- if block.settings.location != blank or block.settings.years != blank -%}
+                <p class="maker-tag__meta text-sm text-muted">
+                  {{ block.settings.location }}{% if block.settings.location != blank and block.settings.years != blank %} &middot; {% endif %}{{ block.settings.years }}
+                </p>
+              {%- endif -%}
+              {%- if block.settings.note != blank -%}
+                <p class="maker-tag__note text-sm">{{ block.settings.note }}</p>
+              {%- endif -%}
+              {%- if block.settings.link != blank -%}
+                <a href="{{ block.settings.link }}" class="maker-tag__link">{{ 'sections.maker_rail.view_pieces' | t }}</a>
+              {%- endif -%}
+            </article>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <p class="text-muted">{{ 'sections.maker_rail.empty' | t }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Meet the makers",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Meet the makers" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "The hands behind every piece in the shop." },
+    { "type": "text", "id": "link_label", "label": "Link label" },
+    { "type": "url", "id": "link_url", "label": "Link" },
+    { "type": "header", "content": "Section" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "maker",
+      "name": "Maker",
+      "settings": [
+        { "type": "image_picker", "id": "portrait", "label": "Portrait or studio photo" },
+        { "type": "text", "id": "name", "label": "Name", "default": "Maker name" },
+        { "type": "text", "id": "craft", "label": "Craft", "default": "Stoneware potter" },
+        { "type": "text", "id": "location", "label": "Location", "default": "Studio town" },
+        { "type": "text", "id": "years", "label": "Years making", "default": "Making since 2012" },
+        { "type": "textarea", "id": "note", "label": "Short note", "default": "Throws every piece on the wheel and fires it in small batches." },
+        { "type": "url", "id": "link", "label": "Link to their pieces", "info": "For example a collection or the vendor page." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Meet the makers",
+      "blocks": [ { "type": "maker" }, { "type": "maker" }, { "type": "maker" }, { "type": "maker" } ]
+    }
+  ]
+}
+{% endschema %}

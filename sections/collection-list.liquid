@@ -1,0 +1,132 @@
+{{ 'section-collection-list.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign columns = section.settings.columns
+  assign mobile_columns = section.settings.columns_mobile | plus: 0
+  assign desktop_vw = 100 | divided_by: columns
+  assign mobile_vw = 100 | divided_by: mobile_columns
+  assign card_sizes = '(min-width: 990px) ' | append: desktop_vw | append: 'vw, (min-width: 750px) 33vw, ' | append: mobile_vw | append: 'vw'
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} section section--collection-list">
+  <div class="page-width">
+    {%- render 'section-header',
+      heading: section.settings.heading,
+      subheading: section.settings.subheading,
+      link_url: routes.collections_url,
+      link_label: section.settings.view_all_label,
+      heading_tag: section.settings.heading_tag
+    -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul
+        class="collection-list grid grid--{{ columns }} grid--mobile-{{ section.settings.columns_mobile }}"
+        role="list"
+      >
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+            assign placeholder_name = 'collection-' | append: placeholder_index
+          -%}
+          <li class="collection-list__item" {{ block.shopify_attributes }}>
+            {%- render 'collection-card',
+              collection: block.settings.collection,
+              image_ratio: section.settings.image_ratio,
+              sizes: card_sizes,
+              show_count: section.settings.show_count,
+              placeholder: placeholder_name
+            -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection list",
+  "tag": "section",
+  "class": "shopify-section--collection-list",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by collection" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "info": "Use H1 only when this is the first heading on the page.",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" }
+      ],
+      "default": "h2"
+    },
+    { "type": "inline_richtext", "id": "subheading", "label": "Subheading" },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all link label",
+      "info": "Links to the page that lists all collections. Leave empty to hide the link.",
+      "default": "View all"
+    },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 2, "max": 5, "step": 1, "default": 3 },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "square", "label": "Square" },
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "landscape", "label": "Landscape" },
+        { "value": "wide", "label": "Wide" },
+        { "value": "natural", "label": "Adapt to image" }
+      ],
+      "default": "square"
+    },
+    { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": false },
+    { "type": "header", "content": "Section layout" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [{ "type": "collection", "id": "collection", "label": "Collection" }]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection list",
+      "blocks": [{ "type": "collection" }, { "type": "collection" }, { "type": "collection" }]
+    }
+  ]
+}
+{% endschema %}

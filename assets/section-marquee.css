@@ -1,0 +1,163 @@
+/* Scrolling text (state classes come from <marquee-text> in theme.js) */
+.marquee {
+  --marquee-gap: 1.5rem;
+  display: block;
+  overflow: hidden;
+}
+
+.marquee--bordered {
+  padding-block: 0.75rem;
+  border-block: var(--border-width) solid var(--color-border);
+}
+
+.marquee__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+}
+
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--marquee-gap);
+  padding-inline-end: var(--marquee-gap);
+  white-space: nowrap;
+}
+
+.marquee__text {
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  line-height: 1.3;
+}
+
+.marquee--small .marquee__text {
+  font-size: 0.9375rem;
+}
+
+.marquee--medium .marquee__text {
+  font-size: 1.25rem;
+}
+
+.marquee--large .marquee__text {
+  font-size: clamp(1.75rem, 5vw, 3.5rem);
+}
+
+.marquee--large {
+  --marquee-gap: 2.5rem;
+}
+
+.marquee__link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.marquee__separator {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.marquee__separator--dot {
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.marquee__separator--line {
+  width: 2em;
+  height: var(--border-width, 1px);
+  min-height: 1px;
+  background: currentColor;
+}
+
+.marquee__separator--diamond {
+  width: 0.45em;
+  height: 0.45em;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.marquee.is-ready .marquee__track {
+  animation: marquee-scroll var(--marquee-duration, 30s) linear infinite;
+}
+
+.marquee--reverse.is-ready .marquee__track {
+  animation-direction: reverse;
+}
+
+.marquee.is-paused .marquee__track {
+  animation-play-state: paused;
+}
+
+/* No animation: wrap the items so nothing is clipped */
+.marquee.is-static .marquee__track,
+html.no-js .marquee__track {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0.5rem;
+  width: auto;
+  padding-inline: var(--page-margin);
+}
+
+.marquee.is-static .marquee__item,
+html.no-js .marquee__item {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.marquee.is-static .marquee__item:last-child,
+html.no-js .marquee__item:last-child {
+  padding-inline-end: 0;
+}
+
+.marquee.is-static .marquee__item:last-child .marquee__separator,
+html.no-js .marquee__item:last-child .marquee__separator {
+  display: none;
+}
+
+@keyframes marquee-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+[dir='rtl'] .marquee.is-ready .marquee__track {
+  animation-name: marquee-scroll-rtl;
+}
+
+@keyframes marquee-scroll-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee .marquee__track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.5rem;
+    width: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .marquee .marquee__item {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .marquee .marquee__item:last-child {
+    padding-inline-end: 0;
+  }
+
+  .marquee .marquee__item:last-child .marquee__separator {
+    display: none;
+  }
+}

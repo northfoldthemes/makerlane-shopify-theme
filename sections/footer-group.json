@@ -1,0 +1,62 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "brand": {
+          "type": "brand",
+          "settings": {
+            "show_logo": true,
+            "text": "<p>Thoughtfully made goods, shipped with care. Tell customers what your store stands for in a sentence or two.</p>",
+            "show_social": false
+          }
+        },
+        "menu-1": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Quick links",
+            "menu": "footer"
+          }
+        },
+        "text-1": {
+          "type": "text",
+          "settings": {
+            "heading": "Customer care",
+            "text": "<p>Questions about an order? We reply to every message within one business day.</p>"
+          }
+        },
+        "newsletter": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Stay in the loop",
+            "text": "<p>New arrivals and occasional offers. No spam.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "brand",
+        "menu-1",
+        "text-1",
+        "newsletter"
+      ],
+      "settings": {
+        "color_scheme": "scheme-2",
+        "show_separator": false,
+        "show_social": true,
+        "show_payment_icons": true,
+        "show_policies": true,
+        "show_powered_by": true,
+        "show_country_selector": true,
+        "show_language_selector": true,
+        "padding_top": 64,
+        "padding_bottom": 32,
+        "signoff_link": "shopify://collections/all"
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}
